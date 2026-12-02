@@ -18,7 +18,7 @@ const rive = Rive ? new Rive({
   src: "assets/rive/orby.riv",
   canvas,
   autoplay: true,
-  stateMachines: "Orby",
+  stateMachine: "Orby",
   onLoadError: (err) => {
     console.error("Orby failed to load:", err);
     showFallback();
