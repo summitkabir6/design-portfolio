@@ -1,12 +1,20 @@
 // Orby: real Rive animation (state machine "Orby", number input "mood").
 // Runtime is loaded from a CDN, so the page needs no build step.
-import { Rive } from "https://cdn.jsdelivr.net/npm/@rive-app/canvas@2/+esm";
+import * as RiveNS from "https://cdn.jsdelivr.net/npm/@rive-app/canvas@2/+esm";
+
+// The CDN build may expose Rive as a named or a default export.
+const Rive = RiveNS.Rive || (RiveNS.default && RiveNS.default.Rive);
 
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const canvas = document.getElementById("orby");
 let moodInput = null;
 
-const rive = new Rive({
+if (!Rive) {
+  console.error("Rive runtime not found in module export");
+  showFallbackNow();
+}
+
+const rive = Rive ? new Rive({
   src: "assets/rive/orby.riv",
   canvas,
   autoplay: true,
@@ -20,7 +28,11 @@ const rive = new Rive({
     const inputs = rive.stateMachineInputs("Orby") || [];
     moodInput = inputs.find((i) => i.name === "mood") || null;
   },
-});
+}) : null;
+
+function showFallbackNow() {
+  showFallback();
+}
 
 function showFallback() {
   canvas.hidden = true;
