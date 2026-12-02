@@ -11,12 +11,22 @@ const rive = new Rive({
   canvas,
   autoplay: true,
   stateMachines: "Orby",
+  onLoadError: (err) => {
+    console.error("Orby failed to load:", err);
+    showFallback();
+  },
   onLoad: () => {
     rive.resizeDrawingSurfaceToCanvas();
     const inputs = rive.stateMachineInputs("Orby") || [];
     moodInput = inputs.find((i) => i.name === "mood") || null;
   },
 });
+
+function showFallback() {
+  canvas.hidden = true;
+  const img = document.getElementById("orby-fallback");
+  if (img) img.hidden = false;
+}
 
 // Mood chips drive the same input the app uses.
 document.querySelectorAll(".chip").forEach((chip) => {

@@ -282,3 +282,5 @@ a { color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
+
+#orby-fallback { width: 100%; height: 100%; object-fit: contain; display: block; }
