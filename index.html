@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Summit Kabir · UI/UX Design</title>
+  <meta name="description" content="UI/UX design portfolio for Summit Kabir: LockedIn onboarding, the Orby behaviour system, motion and design systems." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <header class="nav">
+    <a class="brand" href="#top">Summit Kabir</a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#work">Work</a>
+      <a href="#services">Services</a>
+      <a href="#about">About</a>
+      <a href="orby.html">How Orby thinks</a>
+    </nav>
+    <a class="btn btn-small" href="#contact">Contact</a>
+  </header>
+
+  <main id="top">
+
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-text">
+        <p class="eyebrow">UI/UX designer · Mechatronics engineering</p>
+        <h1>Designing products that help people <span class="accent">stick to what they said they would do.</span></h1>
+        <p class="lead">I design onboarding, motion and behaviour systems for LockedIn, an app that makes you earn screen time through exercise. I work from the research and the logic all the way to the screen, and I build the prototypes myself.</p>
+        <div class="hero-actions">
+          <a class="btn" href="#work">See the work</a>
+          <a class="btn btn-ghost" href="orby.html">How Orby thinks</a>
+        </div>
+        <dl class="stats">
+          <div><dt>Figma pages</dt><dd>7</dd></div>
+          <div><dt>Screens and frames</dt><dd>120+</dd></div>
+          <div><dt>Animated guide</dt><dd>Orby</dd></div>
+        </dl>
+      </div>
+
+      <figure class="hero-orby" aria-label="Animated Orby character">
+        <div class="orby-stage">
+          <canvas id="orby" width="500" height="500" aria-label="Orby animation"></canvas>
+        </div>
+        <figcaption>Orby, the in-app guide. Tap a mood to see its state.</figcaption>
+        <div class="mood-chips" role="group" aria-label="Orby mood">
+          <button data-mood="0" class="chip is-on">Idle</button>
+          <button data-mood="2" class="chip">Listening</button>
+          <button data-mood="5" class="chip">Thinking</button>
+          <button data-mood="6" class="chip">Celebrating</button>
+          <button data-mood="7" class="chip">Concerned</button>
+          <button data-mood="11" class="chip">Focused</button>
+          <button data-mood="14" class="chip">Proud</button>
+          <button data-mood="15" class="chip">Sad</button>
+        </div>
+      </figure>
+    </section>
+
+    <!-- SERVICES -->
+    <section id="services" class="section">
+      <header class="section-head">
+        <h2>What I do</h2>
+        <p>From the first research question to the prototype on a phone.</p>
+      </header>
+      <div class="cards">
+        <article class="card">
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="3"/><path d="M10 18.5h4"/></svg>
+          </span>
+          <h3>Product design</h3>
+          <p>Mobile flows, onboarding and the screens that decide whether someone keeps using an app.</p>
+        </article>
+        <article class="card">
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M3 12c3-6 6-6 9 0s6 6 9 0"/></svg>
+          </span>
+          <h3>Motion and interaction</h3>
+          <p>Spring physics, gestures and character animation, specified so engineers can build them exactly.</p>
+        </article>
+        <article class="card">
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
+          </span>
+          <h3>Design systems</h3>
+          <p>Components, tokens and variants organised so a product team can scale without drifting.</p>
+        </article>
+        <article class="card">
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>
+          </span>
+          <h3>Behaviour design</h3>
+          <p>Rules for when a product should speak, how often, and when it should stay quiet.</p>
+        </article>
+        <article class="card">
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/></svg>
+          </span>
+          <h3>Research to requirements</h3>
+          <p>Turning published research and product questions into decisions a team can act on.</p>
+        </article>
+        <article class="card">
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M5 12l4 4L19 6"/></svg>
+          </span>
+          <h3>Prototyping and handoff</h3>
+          <p>Clickable prototypes and developer-ready specs, with the motion included.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- WORK -->
+    <section id="work" class="section">
+      <header class="section-head">
+        <h2>Selected work</h2>
+        <p>Filter by discipline.</p>
+      </header>
+      <div class="filters" role="group" aria-label="Filter projects">
+        <button class="filter is-on" data-filter="all">All</button>
+        <button class="filter" data-filter="product">Product</button>
+        <button class="filter" data-filter="motion">Motion</button>
+        <button class="filter" data-filter="systems">Systems</button>
+      </div>
+      <div class="grid">
+        <a class="project" data-cat="product" href="#">
+          <img src="assets/screens/figma-home.jpg" alt="LockedIn home screen, daily goals" loading="lazy" />
+          <div class="project-meta"><h3>LockedIn onboarding</h3><span>Product · Figma</span></div>
+        </a>
+        <a class="project" data-cat="motion" href="orby.html">
+          <img src="assets/screens/plan-reveal.png" alt="LockedIn plan reveal screen" loading="lazy" />
+          <div class="project-meta"><h3>Orby, the animated guide</h3><span>Motion · Rive</span></div>
+        </a>
+        <a class="project" data-cat="product" href="#">
+          <img src="assets/screens/rep-pushups.jpg" alt="Push-up rep counter screen" loading="lazy" />
+          <div class="project-meta"><h3>Rep counter and camera</h3><span>Product · Motion</span></div>
+        </a>
+        <a class="project" data-cat="systems" href="#">
+          <img src="assets/screens/home-goals-done.png" alt="Home screen with all daily goals done" loading="lazy" />
+          <div class="project-meta"><h3>Home and daily goals</h3><span>Systems · Figma</span></div>
+        </a>
+        <a class="project" data-cat="motion" href="#">
+          <img src="assets/screens/home-locked.png" alt="Home screen with apps locked" loading="lazy" />
+          <div class="project-meta"><h3>Locked apps and screen time</h3><span>Motion · Product</span></div>
+        </a>
+        <a class="project" data-cat="systems" href="#">
+          <img src="assets/screens/rep-squats.jpg" alt="Squat rep counter screen" loading="lazy" />
+          <div class="project-meta"><h3>Rep HUD system</h3><span>Systems · Motion</span></div>
+        </a>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="about" class="section about">
+      <div class="about-text">
+        <h2>About</h2>
+        <p>I'm a third-year Mechatronics Engineering student at Ontario Tech University. I build products end to end: I research the behaviour, write the rules, design the screens, and prototype the motion.</p>
+        <p>My background is in operations and engineering, so I think about how a product runs as well as how it looks. Design decisions here come with the logic behind them and the trade-offs that were made.</p>
+        <ul class="tags" aria-label="Tools">
+          <li>Figma</li><li>Rive</li><li>React Native</li><li>Motion design</li><li>Design systems</li><li>Research synthesis</li><li>Prototyping</li><li>Python</li>
+        </ul>
+      </div>
+      <div class="about-figure">
+        <img src="assets/screens/rep-squats.jpg" alt="Squat rep counter screen from LockedIn" loading="lazy" />
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact" class="section contact">
+      <h2>Let's talk</h2>
+      <p>Open to design internships and co-op roles for Winter 2027.</p>
+      <div class="contact-links">
+        <a class="btn" href="mailto:CONTACT_EMAIL_TO_SET">Email me</a>
+        <a class="btn btn-ghost" href="https://github.com/summitkabir6/design-portfolio">View the source</a>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <span>Summit Kabir</span>
+    <span>Designed and built by hand. Orby animation via Rive.</span>
+  </footer>
+
+  <script type="module" src="script.js"></script>
+</body>
+</html>
