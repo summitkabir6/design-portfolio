@@ -1,51 +1,16 @@
-// Orby: real Rive animation (state machine "Orby", number input "mood").
-// Runtime is loaded from a CDN, so the page needs no build step.
-import * as RiveNS from "https://cdn.jsdelivr.net/npm/@rive-app/canvas@2/+esm";
-
-// The CDN build may expose Rive as a named or a default export.
-const Rive = RiveNS.Rive || (RiveNS.default && RiveNS.default.Rive);
+import { loadOrby } from "./orby.js";
 
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const canvas = document.getElementById("orby");
-let moodInput = null;
 
-if (!Rive) {
-  console.error("Rive runtime not found in module export");
-  showFallbackNow();
-}
+// Hero Orby: mood chips set the Rive "mood" view-model property.
+const orby = loadOrby(document.getElementById("orby"));
 
-const rive = Rive ? new Rive({
-  src: "assets/rive/orby.riv",
-  canvas,
-  autoplay: true,
-  stateMachine: "Orby",
-  onLoadError: (err) => {
-    console.error("Orby failed to load:", err);
-    showFallback();
-  },
-  onLoad: () => {
-    rive.resizeDrawingSurfaceToCanvas();
-    const inputs = rive.stateMachineInputs("Orby") || [];
-    moodInput = inputs.find((i) => i.name === "mood") || null;
-  },
-}) : null;
-
-function showFallbackNow() {
-  showFallback();
-}
-
-function showFallback() {
-  canvas.hidden = true;
-  const img = document.getElementById("orby-fallback");
-  if (img) img.hidden = false;
-}
-
-// Mood chips drive the same input the app uses.
-document.querySelectorAll(".chip").forEach((chip) => {
+const chips = document.querySelectorAll(".chip");
+chips.forEach((chip) => {
   chip.addEventListener("click", () => {
-    document.querySelectorAll(".chip").forEach((c) => c.classList.remove("is-on"));
+    chips.forEach((c) => c.classList.remove("is-on"));
     chip.classList.add("is-on");
-    if (moodInput) moodInput.value = Number(chip.dataset.mood);
+    orby.setMood(Number(chip.dataset.mood));
   });
 });
 
@@ -64,5 +29,4 @@ filters.forEach((btn) => {
   });
 });
 
-// Keep the reduced-motion flag available for future motion work.
 document.documentElement.dataset.reducedMotion = reduceMotion ? "true" : "false";
