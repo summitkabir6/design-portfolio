@@ -12,6 +12,6 @@ Everything on the page is the real app: screens exported from Figma and the orig
 - `orby-riv.js`: the production Orby Rive file, embedded as data. State machine `Orby`, view-model inputs `mood` (0 Idle to 15 Sad), `stage`, `lit`, `levelUp`.
 
 ## Notes
-- Hosted on Vercel from this repo.
+- Live at https://summit-design-portfolio.vercel.app (hosted on Vercel from this repo).
 - Motion plays even when the device has Reduce Motion on, by design.
 - Body map art: react-muscle-highlighter (MIT).
