@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LockedIn · Daily goals complete animation (v2)</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#ecebe7;font-family:Inter,system-ui,sans-serif;color:#171717}
+.wrap{display:flex;flex-direction:column;align-items:center;gap:12px;padding:14px}
+.controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center}
+button{font:inherit;font-size:13px;padding:7px 14px;border-radius:999px;border:1px solid #d6d4cf;background:#fff;cursor:pointer}
+button.primary{background:#171717;color:#fff;border-color:#171717}
+label{font-size:12.5px;color:#555;display:flex;gap:5px;align-items:center}
+.stage{width:393px;height:852px}
+.phone{position:relative;width:393px;height:852px;background:#fafafa;border-radius:44px;overflow:hidden;box-shadow:0 0 0 1px #dcdad5,0 20px 50px rgba(0,0,0,.08)}
+.status{position:absolute;top:18px;left:34px;font-weight:600;font-size:16px}
+.hdr{position:absolute;top:54px;right:24px;height:40px;display:flex;align-items:center;gap:10px}
+.streak{position:relative;display:flex;align-items:flex-end;gap:3px;padding:0 4px 7px;height:40px}
+.streak .count{font-family:'Bricolage Grotesque',Inter,system-ui,sans-serif;font-weight:700;font-size:20px;line-height:22px;color:#FF9500;display:inline-block}
+.hs{position:absolute;background:#FFC800;opacity:0;pointer-events:none}.hs.d{width:6px;height:6px;border-radius:1.5px;left:15px;top:6px}.hs.o{width:4px;height:4px;border-radius:50%;left:23px;top:2px}
+.legend{display:flex;gap:12px}.lg{background:#fff;border-radius:16px;padding:14px 18px;display:flex;align-items:center;gap:12px;box-shadow:0 0 0 1px #e4e2dd}.lg b{font-size:13px;display:block}.lg span{font-size:11.5px;color:#777}
+.bell{width:40px;height:40px;border-radius:20px;background:#fff;display:flex;align-items:center;justify-content:center}
+.orby{position:absolute;top:115px;left:24px;right:24px}
+.orby .msg{display:flex;gap:12px;align-items:center;font-size:14px;line-height:19px}
+.orb{width:32px;height:32px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffd2a8,#ff8a3d 60%,#ff6a00);box-shadow:0 0 14px rgba(255,120,30,.45);flex:none}
+.orby .inp{margin-top:12px;height:40px;border-radius:20px;background:#fff;border:1px solid #e6e6e6;display:flex;align-items:center;justify-content:space-between;padding:0 6px 0 16px;color:#a3a3a3;font-size:13px}
+.mic{width:28px;height:28px;border-radius:50%;background:#171717}
+.goals{position:absolute;top:240px;left:24px;width:345px;height:304px}
+.goals .title{position:absolute;top:22px;left:0;right:0;text-align:center;font-weight:600;font-size:15px}
+.pill{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:10px;background:#f0f0f0;font-size:12px;font-weight:600;vertical-align:1px;transition:opacity .3s}
+.edit{position:absolute;top:14px;right:16px;width:32px;height:32px;border-radius:16px;background:#f0f0f0;display:flex;align-items:center;justify-content:center}
+canvas#trk{position:absolute;top:32px;left:0;width:345px;height:252px}
+.cell{position:absolute;display:flex;flex-direction:column;align-items:center;gap:2px;transform:translate(-50%,-50%);will-change:opacity,transform}
+.cell .lab{font-size:12.5px;color:#6b6b6b;font-weight:500;display:flex;align-items:center;gap:5px}
+.cell .dot{width:7px;height:7px;border-radius:50%}
+.cell .val{display:flex;align-items:baseline;gap:1px}
+.cell .big{font-family:'Bricolage Grotesque',Inter,system-ui,sans-serif;font-weight:700;font-size:26px;line-height:28px}
+.cell .sm{font-size:12.5px;color:#6b6b6b;font-weight:500}
+.dots{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:5px}
+.dots i{display:block;height:6px;border-radius:3px;background:#d4d4d4;width:6px}.dots i:first-child{width:16px;background:#171717}
+.st{position:absolute;top:575px;left:24px;width:345px;height:121px;border-radius:24px;background:#c4dbe6;padding:16px 18px}
+.st .t{font-weight:600;font-size:16px}.st .earn{margin-top:12px;display:inline-block;background:#f97316;color:#fff;border-radius:20px;padding:10px 18px;font-weight:600;font-size:14px}
+.st .min{position:absolute;right:52px;top:14px;text-align:center}.st .min b{font-family:'Bricolage Grotesque';font-size:52px;line-height:58px;display:block}.st .min span{font-size:13px;color:#555}
+.st .div{position:absolute;left:180px;top:18px;width:1px;height:73px;background:rgba(255,255,255,.8)}
+.nav{position:absolute;top:760px;left:61px;width:272px;height:64px;border-radius:32px;background:#171717}
+.nav .c{position:absolute;left:106px;top:-16px;width:60px;height:60px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center}
+.ind{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:#171717}
+.fx{position:absolute;inset:0;pointer-events:none}
+.flame{position:absolute;will-change:transform,left,top}
+.spark{position:absolute;background:#FFC800;box-shadow:0 0 8px rgba(255,200,0,.7);pointer-events:none}
+.note{font-size:12px;color:#777;max-width:520px;text-align:center}
+</style></head><body>
+<div class="wrap">
+  <div class="controls">
+    <button class="primary" id="play">▶ Replay</button>
+    <label><input type="checkbox" id="slow"> 0.25× slow-mo</label>
+    <label><input type="checkbox" id="rm"> Reduce motion</label>
+    <span id="clock" style="font-size:12px;color:#888;min-width:70px">0.00 s</span>
+  </div>
+  <div class="stage" id="stage"><div class="phone" id="phone">
+    <div class="status">9:41</div>
+    <div class="hdr">
+      <div class="streak" id="streak"><svg id="hflame" width="20" height="24" viewBox="2 14 42 50" style="overflow:visible"><path id="hBody" fill="#FF9500" d="M9.94787 21.3648C11.9826 21.3648 13.3392 22.2692 14.4696 23.3996L15.8261 24.7561L21.7044 17.2953C23.5131 15.0344 26.9044 15.0344 28.7131 17.2953L38.6609 30.6344C41.374 34.2518 42.9566 38.5474 42.9566 43.2953C42.9566 54.3735 34.1392 62.7387 23.287 62.7387C12.4348 62.7387 3.61743 54.3735 3.61743 43.7474C3.61743 42.8431 3.61743 41.9387 3.84352 41.0344L5.42613 26.1127C5.65221 23.3996 7.687 21.3648 9.94787 21.3648Z"/><path id="hDrop" fill="#FFC800" d="M22.8346 37.1919C23.5129 36.2876 24.6433 36.2876 25.3216 37.1919L29.3911 42.1658C30.7477 43.7485 31.4259 45.5571 31.4259 47.5919C31.4259 51.8876 27.8085 55.2789 23.5129 55.2789C19.2172 55.2789 15.8259 51.8876 15.8259 47.5919C15.8259 45.5571 16.5042 43.7485 17.6346 42.1658L22.8346 37.1919Z"/></svg><span class="count" id="count">7</span><i class="hs d" id="hsD"></i><i class="hs o" id="hsO"></i></div>
+      <div class="bell"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2-3v-3a7 7 0 0 1 4-6"/><path d="M9 17v1a3 3 0 0 0 6 0v-1"/></svg></div>
+    </div>
+    <div class="orby"><div class="msg"><div class="orb"></div><div>Steps synced. That was the last one. All 4 done!</div></div><div class="inp">I had to…<div class="mic"></div></div></div>
+    <div class="goals" id="goals">
+      <div class="title">Daily goals<span class="pill" id="pill">68%</span></div>
+      <div class="edit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L18.5 9.5a2.8 2.8 0 0 0-4-4L4 16v4"/><path d="M13.5 6.5l4 4"/></svg></div>
+      <canvas id="trk" width="690" height="504"></canvas>
+      <div id="cells"></div>
+      <div class="dots"><i></i><i></i></div>
+    </div>
+    <div class="st"><div class="t">Screen Time Left</div><div class="earn">Earn Minutes</div><div class="div"></div><div class="min"><b>12</b><span>min</span></div></div>
+    <div class="nav"><div class="c"><div class="orb" style="width:40px;height:40px"></div></div></div>
+    <div class="ind"></div>
+    <div class="fx" id="fx"></div>
+  </div></div>
+  <div class="legend" id="legend"></div>
+  <div class="note">Plays once, the first time Home is seen after the last goal is hit (after the Streak splash). The header flame starts Warm and turns Lit when the flame lands. Reduce Motion: jumps straight to the end state.</div>
+</div>
+<script>
+// ---------- geometry (same numbers as the Figma card) ----------
+const BW=313,BH=200,SW=16,OX=16,OY=26,CX=BW/2,CY=BH/2;
+function stadium(cx,cy,W,H){const R=H/2,S=W-H,q=Math.PI*R/2;const pcs=[{len:S/2,k:'L',at:t=>[cx+t,cy-R]},{len:q,k:'A',at:t=>{const a=-Math.PI/2+t/R;return[cx+S/2+R*Math.cos(a),cy+R*Math.sin(a)]}},{len:q,k:'A',at:t=>{const a=t/R;return[cx+S/2+R*Math.cos(a),cy+R*Math.sin(a)]}},{len:S,k:'L',at:t=>[cx+S/2-t,cy+R]},{len:q,k:'A',at:t=>{const a=Math.PI/2+t/R;return[cx-S/2+R*Math.cos(a),cy+R*Math.sin(a)]}},{len:q,k:'A',at:t=>{const a=Math.PI+t/R;return[cx-S/2+R*Math.cos(a),cy+R*Math.sin(a)]}},{len:S/2,k:'L',at:t=>[cx-S/2+t,cy-R]}];const P=2*S+2*Math.PI*R;
+  function d(a,b){let s='',off=0,st=false;for(let rep=0;rep<2;rep++)for(const p of pcs){const s0=off,s1=off+p.len;off=s1;const lo=Math.max(a,s0),hi=Math.min(b,s1);if(hi<=lo+1e-6)continue;if(!st){const[x,y]=p.at(lo-s0);s+=`M${x} ${y}`;st=true;}const[x,y]=p.at(hi-s0);s+=p.k==='L'?` L${x} ${y}`:` A${R} ${R} 0 0 1 ${x} ${y}`;}return s;}
+  return {P,d,closed:()=>d(0,P)+' Z'};}
+const mid=stadium(CX,CY,BW-SW,BH-SW), L=mid.P/4;
+const outer=new Path2D(stadium(CX,CY,BW,BH).closed());
+const COL={push:'#4f5fd6',squat:'#3d7a99',steps:'#f97316',protein:'#b89a00'};
+// clockwise from top centre: squats (top-right, fills from right), steps (bottom-right, from right), protein (bottom-left, from left), push-ups (top-left, from left)
+const SEG=[{k:'squat',a:0,b:L,fromEnd:true,start:3/50,lab:'Squats',tot:50,unit:''},{k:'steps',a:L,b:2*L,fromEnd:false,start:0.06,lab:'Steps',tot:10000,unit:'k'},
+           {k:'protein',a:2*L,b:3*L,fromEnd:true,start:7/110,lab:'Protein',tot:110,unit:'g'},{k:'push',a:3*L,b:4*L,fromEnd:false,start:2/30,lab:'Push-ups',tot:30,unit:''}];
+const POS={push:[-68,-36],squat:[68,-36],protein:[-68,36],steps:[68,36]};
+// ---------- DOM ----------
+const cv=document.getElementById('trk'), g=cv.getContext('2d'); g.scale(2,2);
+const cellsEl=document.getElementById('cells'); const cells={};
+for(const s of SEG){const el=document.createElement('div');el.className='cell';el.style.left=(OX+CX+POS[s.k][0])+'px';el.style.top=(32+OY+CY+POS[s.k][1])+'px';
+  el.innerHTML=`<div class="lab"><span class="dot" style="background:${COL[s.k]}"></span>${s.lab}</div><div class="val"><span class="big">0</span><span class="sm">/${s.k==='steps'?'10k':s.tot+(s.unit==='g'?'g':'')}</span></div>`;
+  cellsEl.appendChild(el); cells[s.k]=el;}
+const fmt=(s,f)=>{const v=s.tot*f; return s.k==='steps'?(v/1000).toFixed(1).replace(/\.0$/,'')+'k':Math.round(v)+'';};
+const fx=document.getElementById('fx'), countEl=document.getElementById('count'), pill=document.getElementById('pill'), hflame=document.getElementById('hflame');
+// conic gradient merging the four colours (angle 0 = 3 o'clock, clockwise)
+function conic(){const gr=g.createConicGradient(0,OX+CX,OY+CY);
+  const stops=[[0.125,COL.steps],[0.375,COL.protein],[0.625,COL.push],[0.875,COL.squat]];
+  gr.addColorStop(0,'#9a7860');gr.addColorStop(1,'#9a7860'); // teal↔orange midpoint at 3 o'clock
+  for(const [p,c] of stops) gr.addColorStop(p,c); return gr;}
+// soft 'mesh' fill: each goal colour strong in its own corner, merging into a warm light centre
+const MESH=[['push',-0.62,-0.6],['squat',0.62,-0.6],['steps',0.62,0.6],['protein',-0.62,0.6]];
+function meshFill(path,rule){ g.save(); g.clip(path,rule||'nonzero');
+  g.fillStyle='#fff3e8'; g.fillRect(0,0,BW,BH);
+  for(const [k,fx_,fy] of MESH){ const x=CX+fx_*BW/2, y=CY+fy*BH/2; const r=g.createRadialGradient(x,y,0,x,y,175);
+    r.addColorStop(0,COL[k]); r.addColorStop(0.45,COL[k]+'cc'); r.addColorStop(1,COL[k]+'00'); g.fillStyle=r; g.fillRect(0,0,BW,BH); }
+  const c=g.createRadialGradient(CX,CY,0,CX,CY,85); c.addColorStop(0,'rgba(255,246,236,.95)'); c.addColorStop(1,'rgba(255,246,236,0)'); g.fillStyle=c; g.fillRect(0,0,BW,BH);
+  g.restore(); }
+// ---------- easing ----------
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const seg=(t,a,b)=>clamp((t-a)/(b-a));
+const eOut=x=>1-Math.pow(1-x,3), eIO=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const eBack=x=>{const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2);};
+// ---------- timeline (ms) ----------
+// jitter → break → bars fill together → counts out → flame rises from the centre → flies to the streak → 100% settles in
+const T={jitter:[250,1500],brk:1500,fill:[1500,2200],metricsOut:[2050,2300],flameIn:[2350,2850],hold:[2850,3200],fly:[3200,3900],land:3900,pct:[3450,3900],sparks:[3500,4100],end:4400};
+let t0=0,rate=1,elapsed=0,last=0,running=false,jit={},jitAt=0,fired={};
+const pct=document.createElement('div'); pct.id='pct';
+pct.style.cssText="position:absolute;left:0;right:0;text-align:center;font-family:'Bricolage Grotesque',Inter,system-ui,sans-serif;font-weight:700;font-size:52px;line-height:60px;opacity:0;pointer-events:none";
+pct.style.top=(32+OY+CY-30)+'px'; pct.textContent='100%'; document.getElementById('goals').appendChild(pct);
+// resting sparks around the track (same as the Figma end state)
+const REST=[['d',20,22,10],['o',44,4,5],['d',282,10,8],['o',300,30,4],['d',318,150,9],['o',296,192,5],['d',30,190,8],['o',6,120,4],['d',170,-6,7],['o',150,206,4]];
+const restEls=REST.map(([k,x,y,sz],i)=>{const e=document.createElement('div');e.className='spark';e.style.width=e.style.height=sz+'px';e.style.borderRadius=k==='d'?'2px':'50%';
+  e.style.left=(OX+x-sz/2)+'px';e.style.top=(32+OY+y-sz/2)+'px';e.style.opacity=0;e.dataset.k=k;e.dataset.i=i;document.getElementById('goals').appendChild(e);return e;});
+function draw(t){
+  g.clearRect(0,0,345,252);
+  const shake=t<T.brk&&t>T.jitter[0]?seg(t,T.jitter[0],T.jitter[1])*1.6:0;
+  g.save(); g.translate(OX+(Math.random()-.5)*shake, OY+(Math.random()-.5)*shake);
+  const snap=t>=T.brk&&t<T.brk+160?1+0.035*Math.sin(seg(t,T.brk,T.brk+160)*Math.PI):1;
+  g.translate(CX,CY); g.scale(snap,snap); g.translate(-CX,-CY);
+  if(t-jitAt>45){jitAt=t; for(const s of SEG) jit[s.k]=(Math.random()-.5)*2;}
+  const ramp=seg(t,T.jitter[0],T.jitter[1]);
+  const fillP=eOut(seg(t,T.fill[0],T.fill[1]));
+  const glowP=seg(t,T.fill[1]-150,T.fill[1]+300);
+  const trim=5+SW/2;
+  // soft aura ring (fades in once everything is full)
+  if(glowP>0){ g.save(); g.filter='blur(16px)'; g.globalAlpha=0.75*glowP; g.strokeStyle='#fed7b5'; g.lineWidth=30; g.stroke(new Path2D(mid.closed())); g.restore(); }
+  g.lineCap='round'; g.lineWidth=SW;
+  g.strokeStyle='#ededed';
+  for(const s of SEG) g.stroke(new Path2D(mid.d(s.a+trim,s.b-trim)));
+  for(const s of SEG){
+    let f;
+    if(t<T.brk){ const amp=0.015+0.05*ramp; f=clamp(s.start+amp*jit[s.k]+ramp*0.015,0.02,0.2); }
+    else f=s.start+(1-s.start)*fillP;
+    const a=s.a+trim,b=s.b-trim,len=(b-a)*f;
+    g.strokeStyle=COL[s.k]; g.shadowColor=COL[s.k]; g.shadowBlur=14*glowP;
+    g.stroke(new Path2D(s.fromEnd?mid.d(b-len,b):mid.d(a,a+len)));
+    cells[s.k].querySelector('.big').textContent=fmt(s,t<T.brk?s.start:f);
+  }
+  g.shadowBlur=0;
+  // the moment they all hit full: quick white flash along the bars
+  if(t>=T.fill[1]-60 && t<T.fill[1]+260){ g.globalAlpha=0.55*(1-seg(t,T.fill[1]-60,T.fill[1]+260)); g.strokeStyle='#fff'; g.lineWidth=SW*0.45;
+    for(const s of SEG) g.stroke(new Path2D(mid.d(s.a+trim,s.b-trim))); g.globalAlpha=1; g.lineWidth=SW; }
+  g.restore();
+  // counts out
+  const mo=seg(t,T.metricsOut[0],T.metricsOut[1]);
+  for(const k in cells){cells[k].style.opacity=1-mo; cells[k].style.transform=`translate(-50%,-50%) scale(${1-0.15*mo})`;}
+  pill.style.opacity=1-mo;
+  pill.textContent=Math.round(100*SEG.reduce((a,s)=>a+(t<T.brk?s.start:s.start+(1-s.start)*fillP),0)/4)+'%';
+  // 100% settles in as the flame leaves
+  const pp=seg(t,T.pct[0],T.pct[1]); pct.style.opacity=pp; pct.style.transform=`scale(${0.6+0.4*eBack(pp)})`;
+  // resting sparks fade in, then twinkle
+  const sp=seg(t,T.sparks[0],T.sparks[1]);
+  for(const e of restEls){ const i=+e.dataset.i; const tw=t>T.sparks[1]?0.75+0.25*Math.sin(t/260+i):1; e.style.opacity=sp*tw;
+    const dy=t>T.sparks[1]?-2*Math.sin(t/400+i):0; e.style.transform=`translateY(${dy}px) rotate(${e.dataset.k==='d'?45:0}deg) scale(${0.4+0.6*eOut(sp)})`; }
+  flameStep(t);
+  headerStep(t);
+}
+// ---------- flame flight ----------
+const FLAME_SVG=hflame.outerHTML.replace('id="hflame"','');
+let flyer=null;
+function phonePt(el){const r=el.getBoundingClientRect(), pr=document.getElementById('phone').getBoundingClientRect(), s=pr.width/393; return {x:(r.left-pr.left)/s+r.width/s/2, y:(r.top-pr.top)/s+r.height/s/2};}
+function flameStep(t){
+  const goals=document.getElementById('goals');
+  const c={x:24+OX+CX, y:240+32+OY+CY}; const h=phonePt(hflame);
+  if(t<T.flameIn[0]){ if(flyer){flyer.remove();flyer=null;} return; }
+  if(!flyer){ flyer=document.createElement('div'); flyer.className='flame'; flyer.innerHTML=FLAME_SVG; fx.appendChild(flyer); }
+  const BASE=20; let s,x,y,glow;
+  if(t<T.flameIn[1]){ const k=seg(t,T.flameIn[0],T.flameIn[1]); s=0.2+(3.4-0.2)*eBack(k); x=c.x; y=c.y; glow=k; }
+  else if(t<T.fly[0]){ const k=seg(t,T.hold[0],T.hold[1]); s=3.4+0.12*Math.sin(k*Math.PI*2); x=c.x; y=c.y-3*Math.sin(k*Math.PI); glow=1; }
+  else if(t<T.land){ const k=eIO(seg(t,T.fly[0],T.fly[1])); const cx1=c.x+40, cy1=60; // arc control point
+    x=(1-k)*(1-k)*c.x+2*(1-k)*k*cx1+k*k*h.x; y=(1-k)*(1-k)*c.y+2*(1-k)*k*cy1+k*k*h.y; s=3.4+(1-3.4)*k; glow=1-k*0.7; }
+  else { flyer.style.opacity=0; if(!fired.land){fired.land=1; landing(h);} return; }
+  flyer.style.opacity=1;
+  flyer.style.left=(x-BASE/2)+'px'; flyer.style.top=(y-12)+'px';
+  flyer.style.transform=`scale(${s})`;
+  flyer.style.filter=`drop-shadow(0 0 ${3+5*glow}px rgba(255,149,0,${0.5*glow+0.2}))`;
+  // events
+  if(!fired.burst && t>=T.flameIn[0]+120){fired.burst=1; burst(c.x,c.y,12,60);}
+  if(!fired.land && t>=T.land){fired.land=1; landing(h);}
+}
+function burst(x,y,n,dist){for(let i=0;i<n;i++){const sp=document.createElement('div');sp.className='spark';const dia=i%2===0, sz=dia?7+Math.random()*4:3+Math.random()*3;
+  sp.style.width=sp.style.height=sz+'px'; sp.style.borderRadius=dia?'2px':'50%'; sp.style.left=(x-sz/2)+'px'; sp.style.top=(y-sz/2)+'px';
+  const a=Math.random()*Math.PI*2, d=dist*(0.6+Math.random()*0.6);
+  sp.animate([{transform:`translate(0,0) rotate(${dia?45:0}deg) scale(.4)`,opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d*0.7}px) rotate(${dia?45:0}deg) scale(1)`,opacity:1,offset:.6},{transform:`translate(${Math.cos(a)*d*1.15}px,${Math.sin(a)*d*0.8-8}px) rotate(${dia?45:0}deg) scale(.3)`,opacity:0}],{duration:900/rate,easing:'cubic-bezier(.2,.8,.3,1)'});
+  fx.appendChild(sp); setTimeout(()=>sp.remove(),1000/rate);} }
+function landing(h){ countEl.textContent='8';
+  countEl.animate([{transform:'translateY(8px) scale(.3)',opacity:0},{transform:'translateY(-3px) scale(1.25)',opacity:1,offset:.6},{transform:'none',opacity:1}],{duration:450/rate,easing:'ease-out'});
+  hflame.animate([{transform:'scale(1)'},{transform:'scale(1.55)',offset:.35},{transform:'scale(.92)',offset:.7},{transform:'scale(1)'}],{duration:520/rate,easing:'ease-out'});
+  burst(h.x,h.y,8,26); }
+// ---------- header flame states ----------
+// WARM: streak alive, today not done (midnight → goals done): softer orange, no glow, no sparks, slower small flicker
+// LIT : today's goals done (until 11:59 PM): full orange, glow, flicker 1.00→1.06 / 1.2 s, sparks float + twinkle / 1.6 s
+const FL={warm:{body:[255,166,43],drop:[255,212,88],count:[255,163,40],op:0.96},lit:{body:[255,149,0],drop:[255,200,0],count:[255,149,0],op:1}};
+const lerpC=(a,b,k)=>`rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*k)).join(',')})`;
+const hBody=document.getElementById('hBody'), hDrop=document.getElementById('hDrop'), hsD=document.getElementById('hsD'), hsO=document.getElementById('hsO');
+function headerStep(t){
+  const rm=document.getElementById('rm').checked;
+  const k=eIO(seg(t,T.land,T.land+450));           // warm → lit at landing
+  const W=FL.warm,L=FL.lit;
+  hBody.setAttribute('fill',lerpC(W.body,L.body,k)); hDrop.setAttribute('fill',lerpC(W.drop,L.drop,k));
+  countEl.style.color=lerpC(W.count,L.count,k);
+  const wall=performance.now();
+  const flick = rm?1: k<1 ? 1+0.025*(0.5-0.5*Math.cos(wall/1800*2*Math.PI))*(1-k) + 0.06*(0.5-0.5*Math.cos(wall/1200*2*Math.PI))*k
+                         : 1+0.06*(0.5-0.5*Math.cos(wall/1200*2*Math.PI));
+  if(!hflame.getAnimations().length){ hflame.style.transform=`scale(${flick})`; hflame.style.transformOrigin='50% 70%'; }
+  hflame.style.opacity=W.op+(L.op-W.op)*k;
+  hflame.style.filter=k>0?`drop-shadow(0 0 ${5*k}px rgba(255,149,0,${0.5*k}))`:'none';
+  // sparks: only when lit
+  for(const [el,delay] of [[hsD,0],[hsO,500]]){
+    const ph=((wall-delay)%1600+1600)%1600/1600;
+    const o=rm?1:(ph<0.2?ph/0.2:ph<0.7?1:1-(ph-0.7)/0.3);
+    el.style.opacity=k*o;
+    el.style.transform=`translateY(${rm?0:-4*ph}px) rotate(${el===hsD?45:0}deg) scale(${rm?1:0.5+0.6*Math.sin(Math.min(ph,0.6)/0.6*Math.PI/2)})`;
+  }
+}
+// legend: the two states side by side
+(function(){
+  const svg=(id)=>hflame.outerHTML.replace('id="hflame"','id="'+id+'"').replace('id="hBody"','class="lb"').replace('id="hDrop"','class="ld"');
+  document.getElementById('legend').innerHTML=
+    `<div class="lg"><div style="position:relative;width:34px;height:34px">${svg('lgW')}</div><div><b>Warm</b><span>Streak alive · today not done yet</span></div></div>`+
+    `<div class="lg"><div style="position:relative;width:34px;height:34px">${svg('lgL')}<i class="hs d" id="lgD" style="left:22px;top:2px;width:7px;height:7px"></i><i class="hs o" id="lgO" style="left:31px;top:-3px;width:5px;height:5px"></i></div><div><b>Lit</b><span>Today's goals done · until 11:59 PM</span></div></div>`;
+  for(const id of ['lgW','lgL']){const e=document.getElementById(id); e.setAttribute('width','30'); e.setAttribute('height','34'); e.style.transformOrigin='50% 70%';}
+  const W=FL.warm,L=FL.lit; const lw=document.getElementById('lgW'), ll=document.getElementById('lgL');
+  lw.querySelector('.lb').setAttribute('fill',`rgb(${W.body})`); lw.querySelector('.ld').setAttribute('fill',`rgb(${W.drop})`); lw.style.opacity=W.op;
+  ll.style.filter='drop-shadow(0 0 5px rgba(255,149,0,.5))';
+  const d=document.getElementById('lgD'), o=document.getElementById('lgO');
+  (function loop(){ const wall=performance.now(), rm=document.getElementById('rm').checked;
+    lw.style.transform=`scale(${rm?1:1+0.025*(0.5-0.5*Math.cos(wall/1800*2*Math.PI))})`;
+    ll.style.transform=`scale(${rm?1:1+0.06*(0.5-0.5*Math.cos(wall/1200*2*Math.PI))})`;
+    for(const [el,delay] of [[d,0],[o,500]]){const ph=((wall-delay)%1600+1600)%1600/1600; el.style.opacity=rm?1:(ph<0.2?ph/0.2:ph<0.7?1:1-(ph-0.7)/0.3); el.style.transform=`translateY(${rm?0:-4*ph}px) rotate(${el===d?45:0}deg)`;}
+    requestAnimationFrame(loop); })();
+})();
+// ---------- loop ----------
+function frame(now){ if(!running) return; const dt=now-last; last=now; elapsed+=dt*rate; const t=elapsed;
+  draw(t); document.getElementById('clock').textContent=(Math.min(t,T.end)/1000).toFixed(2)+' s';
+  requestAnimationFrame(frame); }
+function reset(){ running=false; elapsed=0; fired={}; jit={}; countEl.textContent='7'; if(flyer){flyer.remove();flyer=null;} fx.querySelectorAll('.spark').forEach(n=>n.remove()); }
+function play(){ rate=document.getElementById('slow').checked?0.25:1; reset();
+  if(document.getElementById('rm').checked){ fired.land=1; draw(T.end+2000); countEl.textContent='8'; document.getElementById('clock').textContent='end state'; return; }
+  running=true; last=performance.now(); requestAnimationFrame(frame); }
+document.getElementById('play').onclick=play;
+document.getElementById('slow').onchange=e=>{rate=e.target.checked?0.25:1;};
+// fit phone to window
+function fit(){const s=Math.min(1,(window.innerHeight-110)/852); const st=document.getElementById('stage'), ph=document.getElementById('phone'); ph.style.transformOrigin='top left'; ph.style.transform=`scale(${s})`; st.style.height=(852*s)+'px'; st.style.width=(393*s)+'px';}
+window.addEventListener('resize',fit); fit();
+document.fonts.ready.then(()=>{ draw(0); setTimeout(play,500); });
+</script><script src="embed.js"></script>
+</body></html>

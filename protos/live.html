@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LockedIn · Home with live challenge</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#ecebe7;font-family:Inter,system-ui,sans-serif;color:#171717}
+.wrap{display:flex;flex-direction:column;align-items:center;gap:12px;padding:14px}
+.controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center}
+.seg button{font:inherit;font-size:13px;padding:7px 14px;border-radius:999px;border:1px solid #d6d4cf;background:#fff;cursor:pointer}
+.seg button.on{background:#171717;color:#fff;border-color:#171717}
+label{font-size:12.5px;color:#555;display:flex;gap:5px;align-items:center}
+.stage{position:relative}
+.phone{position:relative;width:393px;height:852px;background:#fafafa;border-radius:44px;overflow:hidden;box-shadow:0 0 0 1px #dcdad5,0 20px 50px rgba(0,0,0,.08);transform-origin:top left}
+.status{position:absolute;top:18px;left:34px;font-weight:600;font-size:16px}
+.hdr{position:absolute;top:54px;right:24px;height:40px;display:flex;align-items:center;gap:10px}
+.streak{display:flex;align-items:flex-end;gap:3px;padding:0 4px 7px;height:40px}
+.streak .count{font-family:'Bricolage Grotesque',Inter,sans-serif;font-weight:700;font-size:20px;line-height:22px;color:#FFA328}
+.bell{width:40px;height:40px;border-radius:20px;background:#fff;display:flex;align-items:center;justify-content:center}
+.orby{position:absolute;top:115px;left:24px;right:24px}
+.orby .msg{display:flex;gap:12px;align-items:center;font-size:14px;line-height:19px}
+.orb{width:32px;height:32px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffd2a8,#ff8a3d 60%,#ff6a00);box-shadow:0 0 14px rgba(255,120,30,.45);flex:none}
+.orby .inp{margin-top:12px;height:40px;border-radius:20px;background:#fff;border:1px solid #e6e6e6;display:flex;align-items:center;justify-content:space-between;padding:0 6px 0 16px;color:#a3a3a3;font-size:13px}
+.mic{width:28px;height:28px;border-radius:50%;background:#171717}
+/* challenge carousel */
+.chal{position:absolute;left:24px;width:345px;transition:top .35s ease,opacity .25s}
+.vp{overflow:hidden;border-radius:20px;touch-action:pan-y;cursor:grab}
+.vp:active{cursor:grabbing}
+.rail{display:flex;will-change:transform}
+.card{flex:none;width:345px;background:#fff;border:1px solid #e6e6e6;border-radius:20px;padding:12px 14px 12px;display:flex;flex-direction:column;gap:9px;user-select:none}
+.top{display:flex;align-items:center;gap:8px}
+.mode{font-size:11px;font-weight:600;padding:2px 7px;border-radius:99px;flex:none}
+.stat{font-weight:600;font-size:14px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .3s}
+.live{display:flex;align-items:center;gap:5px;font-size:12px;color:#6b6b6b;flex:none}
+.ldot{width:6px;height:6px;border-radius:50%;background:#d63031;position:relative}
+.ldot::after{content:'';position:absolute;inset:-3px;border-radius:50%;background:#d63031;opacity:.35;animation:ping 1.6s ease-out infinite}
+@keyframes ping{0%{transform:scale(.6);opacity:.45}100%{transform:scale(2.2);opacity:0}}
+.racer{display:flex;align-items:center;gap:8px}
+.racer .nm{width:34px;font-size:11px;font-weight:500;color:#6b6b6b}
+.bar{flex:1;height:8px;border-radius:4px;background:#f0f0f0;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:4px;transition:width .6s cubic-bezier(.2,.8,.3,1)}
+.racer .rp{width:26px;text-align:right;font-size:12px;font-weight:600;display:inline-block}
+.team{height:10px;border-radius:5px;background:#f0f0f0;overflow:hidden;display:flex;gap:2px}
+.team i{display:block;height:100%;transition:width .6s cubic-bezier(.2,.8,.3,1)}
+.legend{display:flex;align-items:center;gap:12px;font-size:11px;color:#6b6b6b;font-weight:500}
+.legend .k{display:flex;align-items:center;gap:4px}.legend .k b{width:7px;height:7px;border-radius:50%;display:block}
+.legend .rem{margin-left:auto;font-size:12px;font-weight:600;color:#2f9e61}
+.cdots{display:flex;justify-content:center;gap:5px;margin-top:-2px}
+.cdots i{display:block;height:5px;width:5px;border-radius:2.5px;background:#e6e6e6;transition:all .25s}.cdots i.on{width:14px;background:#171717}
+.bump{animation:bump .45s ease-out}
+@keyframes bump{0%{transform:scale(1)}35%{transform:scale(1.35)}100%{transform:scale(1)}}
+/* goals */
+.goals{position:absolute;left:24px;width:345px;transition:top .35s ease}
+.goals .title{position:absolute;top:22px;left:0;right:0;text-align:center;font-weight:600;font-size:15px}
+.pill{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:10px;background:#f0f0f0;font-size:12px;font-weight:600;vertical-align:1px}
+.edit{position:absolute;top:14px;right:16px;width:32px;height:32px;border-radius:16px;background:#f0f0f0;display:flex;align-items:center;justify-content:center}
+canvas#trk{position:absolute;left:0;width:345px}
+.cell{position:absolute;display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-50%)}
+.cell .lab{color:#6b6b6b;font-weight:500;display:flex;align-items:center;gap:5px}
+.cell .dot{width:7px;height:7px;border-radius:50%}
+.cell .val{display:flex;align-items:baseline;gap:1px}
+.cell .big{font-family:'Bricolage Grotesque',Inter,sans-serif;font-weight:700}
+.cell .sm{color:#6b6b6b;font-weight:500}
+.gdots{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:5px}
+.gdots i{display:block;height:6px;border-radius:3px;background:#d4d4d4;width:6px}.gdots i:first-child{width:16px;background:#171717}
+.st{position:absolute;left:24px;width:345px;height:121px;border-radius:24px;background:#c4dbe6;padding:16px 18px;transition:top .35s ease}
+.st .t{font-weight:600;font-size:16px}.st .earn{margin-top:12px;display:inline-block;background:#f97316;color:#fff;border-radius:20px;padding:10px 18px;font-weight:600;font-size:14px}
+.st .min{position:absolute;right:52px;top:14px;text-align:center}.st .min b{font-family:'Bricolage Grotesque',Inter,sans-serif;font-size:52px;line-height:58px;display:block}.st .min span{font-size:13px;color:#555}
+.st .div{position:absolute;left:180px;top:18px;width:1px;height:73px;background:rgba(255,255,255,.8)}
+.st .sd{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:4px}.st .sd i{width:5px;height:5px;border-radius:3px;background:rgba(255,255,255,.9)}.st .sd i:first-child{width:14px;background:#171717}
+.nav{position:absolute;top:760px;left:61px;width:272px;height:64px;border-radius:32px;background:#171717}
+.nav .c{position:absolute;left:106px;top:-16px;width:60px;height:60px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center}
+.ind{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:#171717}
+.toast{position:absolute;left:50%;top:700px;transform:translate(-50%,10px);background:#171717;color:#fff;font-size:13px;padding:9px 14px;border-radius:12px;opacity:0;transition:all .25s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.note{font-size:12px;color:#777;max-width:520px;text-align:center}
+</style></head><body>
+<div class="wrap">
+  <div class="controls">
+    <div class="seg" id="mode"><button data-m="0">No challenge</button><button data-m="1">1 live</button><button data-m="2" class="on">2 live</button></div>
+    <label><input type="checkbox" id="sim" checked> Live reps</label>
+  </div>
+  <div class="stage" id="stage"><div class="phone" id="phone">
+    <div class="status">9:41</div>
+    <div class="hdr">
+      <div class="streak"><svg width="20" height="24" viewBox="2 14 42 50" id="hflame" style="transform-origin:50% 70%"><path fill="#FFA62B" d="M9.94787 21.3648C11.9826 21.3648 13.3392 22.2692 14.4696 23.3996L15.8261 24.7561L21.7044 17.2953C23.5131 15.0344 26.9044 15.0344 28.7131 17.2953L38.6609 30.6344C41.374 34.2518 42.9566 38.5474 42.9566 43.2953C42.9566 54.3735 34.1392 62.7387 23.287 62.7387C12.4348 62.7387 3.61743 54.3735 3.61743 43.7474C3.61743 42.8431 3.61743 41.9387 3.84352 41.0344L5.42613 26.1127C5.65221 23.3996 7.687 21.3648 9.94787 21.3648Z"/><path fill="#FFD458" d="M22.8346 37.1919C23.5129 36.2876 24.6433 36.2876 25.3216 37.1919L29.3911 42.1658C30.7477 43.7485 31.4259 45.5571 31.4259 47.5919C31.4259 51.8876 27.8085 55.2789 23.5129 55.2789C19.2172 55.2789 15.8259 51.8876 15.8259 47.5919C15.8259 45.5571 16.5042 43.7485 17.6346 42.1658L22.8346 37.1919Z"/></svg><span class="count">7</span></div>
+      <div class="bell"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2-3v-3a7 7 0 0 1 4-6"/><path d="M9 17v1a3 3 0 0 0 6 0v-1"/></svg></div>
+    </div>
+    <div class="orby"><div class="msg"><div class="orb"></div><div id="orbyMsg">Gary's catching up. 18 push-ups and you've got 9 hours to stay ahead.</div></div><div class="inp">I had to…<div class="mic"></div></div></div>
+
+    <div class="chal" id="chal">
+      <div class="vp" id="vp"><div class="rail" id="rail">
+        <div class="card" data-c="vs">
+          <div class="top"><span class="mode" style="background:#fed7b5;color:#f97316">VS</span><span class="stat" id="vsStat">Up by 30 on Gary</span><span class="live"><span class="ldot"></span>Push-ups · <span id="vsLeft">9h 12m</span> left</span></div>
+          <div class="racer"><span class="nm">You</span><div class="bar"><i id="youBar" style="background:#f97316"></i></div><span class="rp" id="youRp">48</span></div>
+          <div class="racer"><span class="nm">Gary</span><div class="bar"><i id="garyBar" style="background:#3d7a99"></i></div><span class="rp" id="garyRp">18</span></div>
+        </div>
+        <div class="card" data-c="coop">
+          <div class="top"><span class="mode" style="background:#d6f0e0;color:#2f9e61">Co-op</span><span class="stat" id="coStat">60 / 100 squats together</span><span class="live"><span class="ldot"></span>2d left</span></div>
+          <div style="display:flex;flex-direction:column;gap:11px">
+            <div class="team"><i id="coYou" style="background:#f97316"></i><i id="coA" style="background:#b89a00"></i></div>
+            <div class="legend"><span class="k"><b style="background:#f97316"></b><span id="coYouL">You 35</span></span><span class="k"><b style="background:#b89a00"></b><span id="coAL">Aariq 25</span></span><span class="rem" id="coRem">40 to go</span></div>
+          </div>
+        </div>
+      </div></div>
+      <div class="cdots" id="cdots" style="margin-top:8px"><i class="on"></i><i></i></div>
+    </div>
+
+    <div class="goals" id="goals">
+      <div class="title">Daily goals<span class="pill">65%</span></div>
+      <div class="edit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L18.5 9.5a2.8 2.8 0 0 0-4-4L4 16v4"/><path d="M13.5 6.5l4 4"/></svg></div>
+      <canvas id="trk"></canvas><div id="cells"></div>
+      <div class="gdots" id="gdots"><i></i><i></i></div>
+    </div>
+    <div class="st" id="st"><div class="t">Screen Time Left</div><div class="earn">Earn Minutes</div><div class="div"></div><div class="min"><b>12</b><span>min</span></div><div class="sd"><i></i><i></i></div></div>
+    <div class="nav"><div class="c"><div class="orb" style="width:40px;height:40px"></div></div></div>
+    <div class="ind"></div>
+    <div class="toast" id="toast"></div>
+  </div></div>
+  <div class="note">Swipe or drag the challenge card. Tap it to open the race. The goals card compresses to the compact track while a challenge is live and returns to the roomy default when none are.</div>
+</div>
+<script>
+// ---------- goals track (compact 130 when a challenge is live, roomy 200 otherwise) ----------
+function stadium(cx,cy,W,H){const R=H/2,S=W-H,q=Math.PI*R/2;const pcs=[{len:S/2,k:'L',at:t=>[cx+t,cy-R]},{len:q,k:'A',at:t=>{const a=-Math.PI/2+t/R;return[cx+S/2+R*Math.cos(a),cy+R*Math.sin(a)]}},{len:q,k:'A',at:t=>{const a=t/R;return[cx+S/2+R*Math.cos(a),cy+R*Math.sin(a)]}},{len:S,k:'L',at:t=>[cx+S/2-t,cy+R]},{len:q,k:'A',at:t=>{const a=Math.PI/2+t/R;return[cx-S/2+R*Math.cos(a),cy+R*Math.sin(a)]}},{len:q,k:'A',at:t=>{const a=Math.PI+t/R;return[cx-S/2+R*Math.cos(a),cy+R*Math.sin(a)]}},{len:S/2,k:'L',at:t=>[cx-S/2+t,cy-R]}];const P=2*S+2*Math.PI*R;
+  function d(a,b){let s='',off=0,st=false;for(let rep=0;rep<2;rep++)for(const p of pcs){const s0=off,s1=off+p.len;off=s1;const lo=Math.max(a,s0),hi=Math.min(b,s1);if(hi<=lo+1e-6)continue;if(!st){const[x,y]=p.at(lo-s0);s+=`M${x} ${y}`;st=true;}const[x,y]=p.at(hi-s0);s+=p.k==='L'?` L${x} ${y}`:` A${R} ${R} 0 0 1 ${x} ${y}`;}return s;}return {P,d};}
+const COL={push:'#4f5fd6',squat:'#3d7a99',steps:'#f97316',protein:'#b89a00'};
+const GOALS=[{k:'squat',lab:'Squats',big:'35',sm:'/50',f:.7,fromEnd:true,q:0},{k:'steps',lab:'Steps',big:'6.4k',sm:'/10k',f:.64,fromEnd:false,q:1},{k:'protein',lab:'Protein',big:'72',sm:'/110g',f:72/110,fromEnd:true,q:2},{k:'push',lab:'Push-ups',big:'18',sm:'/30',f:.6,fromEnd:false,q:3}];
+const cv=document.getElementById('trk'), g=cv.getContext('2d'), cellsEl=document.getElementById('cells');
+for(const s of GOALS){const el=document.createElement('div');el.className='cell';el.id='c_'+s.k;el.innerHTML=`<div class="lab"><span class="dot" style="background:${COL[s.k]}"></span>${s.lab}</div><div class="val"><span class="big">${s.big}</span><span class="sm">${s.sm}</span></div>`;cellsEl.appendChild(el);}
+function layoutGoals(compact){
+  const BW=313, BH=compact?130:200, SW=compact?14:16, OX=16, OY=compact?4:6, top=52;
+  const H=BH+OY*2; cv.style.top=top+'px'; cv.style.height=H+'px'; cv.width=345*2; cv.height=H*2; g.setTransform(2,0,0,2,0,0);
+  const mid=stadium(BW/2,BH/2,BW-SW,BH-SW), L=mid.P/4, trim=(compact?4:5)+SW/2;
+  g.clearRect(0,0,345,H); g.save(); g.translate(OX,OY); g.lineCap='round'; g.lineWidth=SW;
+  for(const s of GOALS){const a=s.q*L+trim,b=(s.q+1)*L-trim; g.strokeStyle='#ededed'; g.stroke(new Path2D(mid.d(a,b)));
+    const len=(b-a)*s.f; g.strokeStyle=COL[s.k]; g.stroke(new Path2D(s.fromEnd?mid.d(b-len,b):mid.d(a,a+len)));}
+  g.restore();
+  const pos=compact?{push:[-68,-21],squat:[68,-21],protein:[-68,21],steps:[68,21]}:{push:[-68,-36],squat:[68,-36],protein:[-68,36],steps:[68,36]};
+  for(const s of GOALS){const el=document.getElementById('c_'+s.k); el.style.left=(OX+BW/2+pos[s.k][0])+'px'; el.style.top=(top+OY+BH/2+pos[s.k][1])+'px';
+    el.querySelector('.big').style.fontSize=(compact?19:26)+'px'; el.querySelector('.big').style.lineHeight=(compact?22:30)+'px';
+    el.querySelector('.lab').style.fontSize=el.querySelector('.sm').style.fontSize=(compact?11:12.5)+'px'; el.style.gap=compact?'0':'2px';}
+  const cardH=compact?216:304; document.getElementById('gdots').style.top=(cardH-20)+'px';
+  return cardH;
+}
+// ---------- layout (same rhythm as Figma: even gaps between Orby bar, challenge, goals, screen time) ----------
+let mode=2;
+function layout(){
+  const chal=document.getElementById('chal'), goals=document.getElementById('goals'), st=document.getElementById('st');
+  const compact=mode>0; const cardH=layoutGoals(compact);
+  const chalH=mode===0?0:(document.getElementById('vp').offsetHeight+(mode===2?13:0));
+  document.getElementById('cdots').style.display=mode===2?'flex':'none';
+  const orbyBottom=209, navTop=744, stH=121;
+  const n=mode===0?3:4; const gap=Math.floor((navTop-orbyBottom-chalH-cardH-stH-16)/n);
+  let y=orbyBottom+gap;
+  if(mode>0){chal.style.top=y+'px'; chal.style.opacity=1; y+=chalH+gap;} else {chal.style.opacity=0; chal.style.top=(orbyBottom-40)+'px';}
+  goals.style.top=y+'px'; goals.style.height=cardH+'px'; y+=cardH+gap; st.style.top=y+'px';
+  if(mode<2) go(0);
+  document.getElementById('orbyMsg').textContent = mode===0 ? "You did 5x more steps than your average today. I'm proud! What's the reason?" : "Gary's catching up. 18 push-ups and you've got 9 hours to stay ahead.";
+}
+document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#mode button').forEach(x=>x.classList.toggle('on',x===b)); mode=+b.dataset.m; layout();});
+// ---------- swipe ----------
+const rail=document.getElementById('rail'), vp=document.getElementById('vp'), dots=[...document.querySelectorAll('#cdots i')];
+let page=0, dragX=null, dx=0, moved=false;
+function go(p){page=Math.max(0,Math.min(mode===2?1:0,p)); rail.style.transition='transform .35s cubic-bezier(.2,.8,.3,1)'; rail.style.transform=`translateX(${-page*345}px)`; dots.forEach((d,i)=>d.classList.toggle('on',i===page));}
+vp.addEventListener('pointerdown',e=>{if(mode!==2)return; dragX=e.clientX; dx=0; moved=false; rail.style.transition='none'; vp.setPointerCapture(e.pointerId);});
+vp.addEventListener('pointermove',e=>{if(dragX===null)return; const s=document.getElementById('phone').getBoundingClientRect().width/393; dx=(e.clientX-dragX)/s; if(Math.abs(dx)>4)moved=true;
+  let off=-page*345+dx; if(off>0)off*=0.3; if(off<-345)off=-345+(off+345)*0.3; rail.style.transform=`translateX(${off}px)`;});
+vp.addEventListener('pointerup',e=>{if(dragX===null)return; const was=dragX; dragX=null;
+  if(!moved){ toast(page===0?'Opens the VS race with Gary':'Opens the Co-op with Aariq'); go(page); return; }
+  if(dx<-50) go(page+1); else if(dx>50) go(page-1); else go(page);});
+function toast(t){const el=document.getElementById('toast'); el.textContent=t; el.classList.add('show'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('show'),1400);}
+// ---------- live data ----------
+const S={you:48,gary:18,coYou:35,coA:25,coGoal:100,mins:9*60+12};
+function bump(el){el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump');}
+function renderVS(changed){
+  const max=Math.max(S.you,S.gary)*1.25||1;
+  document.getElementById('youBar').style.width=(100*S.you/max)+'%'; document.getElementById('garyBar').style.width=(100*S.gary/max)+'%';
+  const yr=document.getElementById('youRp'), gr=document.getElementById('garyRp'); yr.textContent=S.you; gr.textContent=S.gary;
+  yr.style.color=S.you>=S.gary?'#f97316':'#171717'; gr.style.color=S.gary>S.you?'#3d7a99':'#171717';
+  const d=S.you-S.gary, st=document.getElementById('vsStat');
+  st.textContent=d>0?`Up by ${d} on Gary`:d<0?`Down by ${-d} to Gary`:'Tied with Gary'; st.style.color=d<0?'#d63031':'#171717';
+  if(changed==='you')bump(yr); if(changed==='gary')bump(gr);
+  const h=Math.floor(S.mins/60), m=S.mins%60; document.getElementById('vsLeft').textContent=`${h}h ${m}m`;
+}
+function renderCo(changed){
+  document.getElementById('coYou').style.width=(100*S.coYou/S.coGoal)+'%'; document.getElementById('coA').style.width=(100*S.coA/S.coGoal)+'%';
+  const tot=S.coYou+S.coA; document.getElementById('coStat').textContent=`${tot} / ${S.coGoal} squats together`;
+  document.getElementById('coYouL').textContent='You '+S.coYou; document.getElementById('coAL').textContent='Aariq '+S.coA;
+  document.getElementById('coRem').textContent=tot>=S.coGoal?'Done!':`${S.coGoal-tot} to go`;
+  if(changed) bump(document.getElementById('coStat'));
+}
+renderVS(); renderCo();
+setInterval(()=>{ if(!document.getElementById('sim').checked||mode===0) return;
+  const r=Math.random();
+  if(r<0.45){ S.gary+=1+Math.floor(Math.random()*3); renderVS('gary'); }
+  else if(r<0.65){ S.you+=1; renderVS('you'); }
+  else if(r<0.85){ S.coA=Math.min(S.coGoal-S.coYou,S.coA+2); renderCo(true); }
+  else { S.coYou=Math.min(S.coGoal-S.coA,S.coYou+1); renderCo(true); }
+},2600);
+setInterval(()=>{ S.mins=Math.max(0,S.mins-1); renderVS(); },6000);
+// warm flame flicker
+(function fl(){const w=performance.now(); document.getElementById('hflame').style.transform=`scale(${1+0.025*(0.5-0.5*Math.cos(w/1800*2*Math.PI))})`; requestAnimationFrame(fl);})();
+// fit
+function fit(){const s=Math.min(1,(window.innerHeight-120)/852); const ph=document.getElementById('phone'), st=document.getElementById('stage'); ph.style.transform=`scale(${s})`; st.style.width=393*s+'px'; st.style.height=852*s+'px';}
+window.addEventListener('resize',fit); fit();
+document.fonts.ready.then(()=>{layout(); go(0);}); layout();
+</script><script src="embed.js"></script>
+</body></html>

@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LockedIn Friends F1.4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a shipped-product prototype, calm and playful like the LockedIn app itself
+   IDEA: the phone is the page; everything else is a quiet bench around it
+   PICTURE: the live Group Info flow, clickable, at true 393x852
+   COLOUR and TYPE: LockedIn light tokens (Figma variables), Bricolage headlines, Inter body
+   LAYOUT: phone left/centre, short "try this" notes beside it, stacked under 900px */
+:root{color-scheme:light dark;--stage:light-dark(#ecebe7,#141414);--stageInk:light-dark(#171717,#ececec);--stage2:light-dark(#6b6b6b,#9a9a9a);
+--canvas:#fafafa;--card:#fff;--muted:#f0f0f0;--ink:#171717;--ink2:#6b6b6b;--ink3:#a3a3a3;--line:#e6e6e6;--inv:#fff;
+--peri:#d0d7f9;--powder:#c4dbe6;--butter:#fffbc5;--peach:#ffe6dc;--mint:#d6f0e0;--orange:#f97316;--orangeSoft:#fed7b5;
+--dPeri:#4f5fd6;--dPowder:#3d7a99;--dMint:#2f9e61;--dButter:#b89a00;--red:#ffe2e0;--dRed:#d63031}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--stage);color:var(--stageInk);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.bench{display:grid;grid-template-columns:auto minmax(0,360px);gap:48px;justify-content:center;align-items:start;padding:24px 16px 40px}
+.notes h1{font:700 30px/1.1 'Bricolage Grotesque',Inter,sans-serif;margin:8px 0 6px}
+.notes p{margin:0 0 14px;color:var(--stage2)}
+.notes h2{font:600 13px Inter;margin:20px 0 8px;color:var(--stage2)}
+.notes ol{margin:0;padding-left:20px}.notes li{margin:0 0 6px}
+.seg{display:inline-flex;background:light-dark(#dcdad5,#262626);border-radius:12px;padding:4px;gap:4px}
+.seg button,.btnx{font:600 14px Inter;border:0;border-radius:9px;padding:10px 14px;min-height:44px;background:transparent;color:var(--stageInk);cursor:pointer}
+.seg button[aria-pressed=true]{background:light-dark(#fff,#3a3a3a)}
+.btnx{background:light-dark(#fff,#262626);margin-left:8px}
+.nbtns{display:flex;flex-wrap:wrap;gap:8px}.nbtns .btnx{margin:0}
+button:focus-visible,.tap:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.mount{width:393px;height:852px;transform-origin:top left}
+.phone{width:393px;height:852px;border-radius:54px;background:var(--canvas);position:relative;overflow:hidden;color:var(--ink);box-shadow:0 0 0 10px #0f0f0f,0 30px 60px rgba(0,0,0,.25)}
+@media(max-width:900px){.bench{grid-template-columns:minmax(0,1fr);justify-items:center}.notes{max-width:420px}}
+
+/* ---- app ---- */
+.screen{position:absolute;inset:0;background:var(--canvas);overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.screen::-webkit-scrollbar{display:none}
+.sb{height:54px;display:flex;justify-content:space-between;align-items:center;padding:6px 34px 0;font:600 17px Inter;position:sticky;top:0;background:var(--canvas);z-index:3}
+.sb i{display:flex;gap:6px;align-items:center}.sb i b{display:block;width:26px;height:12px;border:1.5px solid var(--ink);border-radius:4px;position:relative}.sb i b::after{content:"";position:absolute;inset:1.5px;right:4px;background:var(--ink);border-radius:1.5px}
+.hi{position:absolute;left:50%;bottom:8px;width:134px;height:5px;border-radius:3px;background:var(--ink);transform:translateX(-50%);z-index:90;pointer-events:none}
+.tap{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .2s cubic-bezier(.34,1.56,.64,1)}
+.tap:active{transform:scale(.96)}
+.ib{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:0;background:transparent;color:var(--ink);padding:0}
+.ib.boxed{background:var(--card);border:1px solid var(--line)}
+.topbar{display:flex;justify-content:space-between;align-items:center;padding:2px 16px 0 12px;height:48px}
+.content{padding:0 24px 120px}
+.h{font-family:'Bricolage Grotesque',Inter,sans-serif;font-weight:700;letter-spacing:-.01em}
+.t15{font:600 15px Inter}.t14{font:600 14px Inter}.sub{font:12px/1.35 Inter;color:var(--ink2)}.link{font:600 13px Inter;color:var(--orange);cursor:pointer}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:12px 14px}
+.card>.row+.row,.card>.rowwrap+.rowwrap>.row,.card>.row+.rowwrap>.row{border-top:1px solid var(--line)}
+.grow{flex:1}
+.av{border-radius:50%;display:grid;place-items:center;font-weight:600;flex:none}
+.pill{font:600 12px Inter;padding:3px 10px;border-radius:999px;white-space:nowrap;display:inline-block}
+.nm{display:flex;align-items:center;gap:6px}
+.fl{display:flex;align-items:center;gap:4px}.fl svg{color:var(--orange)}
+.title{display:flex;justify-content:space-between;align-items:center;margin:24px 0 10px}
+.stack{display:flex;justify-content:center}.stack .av{box-shadow:0 0 0 3px var(--canvas)}.stack>*+*{margin-left:-20px}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:22px}
+.act{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 0;border-radius:18px;background:var(--card);border:1px solid var(--line);font:600 13px Inter;color:var(--ink)}
+.act.primary{background:var(--ink);color:var(--inv);border-color:var(--ink)}
+.toggle{position:relative;display:grid;grid-template-columns:1fr 1fr;background:var(--muted);border-radius:12px;padding:4px;margin:8px}
+.toggle .thumb{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);background:var(--card);border-radius:9px;box-shadow:0 1px 2px rgba(0,0,0,.06);transition:transform .5s cubic-bezier(.34,1.4,.64,1)}
+.toggle[data-v=all] .thumb{transform:translateX(100%)}
+.toggle button{position:relative;border:0;background:none;font:600 13px Inter;color:var(--ink2);padding:8px 0;cursor:pointer;transition:color .25s}
+.toggle button[aria-pressed=true]{color:var(--ink)}
+.lbr{display:flex;align-items:center;gap:12px;padding:8px 12px 8px 10px;margin:0 8px 4px;border-radius:14px}
+.lbr.me{background:var(--orangeSoft)}
+.rk{width:22px;display:grid;place-items:center;font:600 15px Inter;color:var(--ink2)}
+.wins{display:flex;align-items:baseline;gap:3px}.wins b{font:700 22px 'Bricolage Grotesque',Inter}.wins span{font:12px Inter;color:var(--ink2)}
+.note{font:12px/1.4 Inter;color:var(--ink3);padding:6px 18px 12px}
+.danger .row{color:var(--dRed)}
+.cnt{display:inline-block;position:relative;overflow:hidden;vertical-align:bottom;height:1.3em}
+.cnt>span{display:block}
+/* overlays */
+.ov{position:absolute;inset:0;z-index:60}
+.scrim{position:absolute;inset:0;background:#171717;opacity:.4}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--canvas);border-radius:28px 28px 0 0;padding:10px 24px 44px;touch-action:none}
+.handle{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 16px}
+.dlg{position:absolute;left:32px;right:32px;top:50%;background:var(--canvas);border-radius:28px;padding:26px 24px 18px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}
+.btn{width:100%;border:0;border-radius:999px;padding:16px;font:600 16px Inter;cursor:pointer}
+.btn.dark{background:var(--ink);color:var(--inv)}.btn.red{background:var(--dRed);color:#fff}.btn.ghost{background:transparent;color:var(--ink)}
+.btn:disabled{background:var(--muted);color:var(--ink3);cursor:default}
+.notebox{display:flex;gap:8px;align-items:center;text-align:left;padding:10px 12px;border-radius:14px;font:500 12px/1.35 Inter;width:100%}
+.toast{position:absolute;left:37px;right:37px;bottom:40px;z-index:80;background:var(--ink);color:var(--inv);border-radius:20px;padding:10px 14px 10px 10px;display:flex;gap:10px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.toast b{display:block;font:600 14px Inter}.toast span{font:12px Inter;opacity:.75}
+.orby{width:40px;height:40px;border-radius:50%;flex:none;background:radial-gradient(circle at 35% 30%,#fff 0 8%,#c9d1ff 22%,#7f8cf0 55%,#f97316 120%)}
+/* chat */
+.chathead{display:flex;align-items:center;gap:8px;padding:4px 16px 8px 8px;border-bottom:1px solid var(--line);position:sticky;top:54px;background:var(--canvas);z-index:3}
+.hdrtap{display:flex;align-items:center;gap:10px;padding:6px 10px 6px 6px;border-radius:16px;position:relative}
+.hdrtap .stack{justify-content:flex-start}.hdrtap .stack>*+*{margin-left:-10px}
+.hint{position:absolute;inset:-2px;border:2px dashed var(--orange);border-radius:16px;pointer-events:none;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.25;transform:scale(1.03)}}
+.thread{padding:12px 24px 110px;display:flex;flex-direction:column;gap:10px}
+.sys{align-self:center;background:var(--muted);color:var(--ink2);font:12px Inter;padding:5px 12px;border-radius:999px}
+.bub{padding:10px 14px;border-radius:20px;background:var(--card);border:1px solid var(--line);font:15px Inter;max-width:75%}
+.bub.mine{align-self:flex-end;background:var(--ink);color:var(--inv);border-color:var(--ink)}
+.composer{position:absolute;left:16px;right:16px;bottom:44px;display:flex;gap:10px;align-items:center;z-index:4}
+.composer .in{flex:1;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:12px 16px;color:var(--ink3);font:15px Inter}
+.leftbar{position:absolute;left:16px;right:16px;bottom:44px;text-align:center;background:var(--muted);border-radius:16px;padding:14px;font:600 14px Inter;color:var(--ink2);z-index:4}
+/* add people */
+.search{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;color:var(--ink3);font:15px Inter}
+.cb{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;flex:none;transition:background .2s,border-color .2s}
+.cb.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.cb svg path{stroke-dasharray:24;stroke-dashoffset:24}.cb.on svg path{stroke-dashoffset:0;transition:stroke-dashoffset .28s .05s ease-out}
+.cta{position:absolute;left:24px;right:24px;bottom:40px;z-index:5}
+/* leaderboard */
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end;margin-top:28px}
+.place{display:flex;flex-direction:column;align-items:center;gap:8px}
+.block{width:100%;border-radius:16px 16px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;transform-origin:bottom}
+.block b{font:700 30px 'Bricolage Grotesque',Inter}.block span{font:12px Inter;color:var(--ink2)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat{border-radius:14px;padding:10px 0;text-align:center}.stat b{display:block;font:700 22px 'Bricolage Grotesque',Inter}.stat span{font:12px Inter;color:var(--ink2)}
+/* chips */
+.chips{position:relative;display:flex;gap:8px;margin-top:16px}
+.chip{position:relative;z-index:1;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font:600 13px Inter;color:var(--ink);cursor:pointer;transition:color .25s,border-color .25s,background .25s}
+.chip[aria-pressed=true]{color:var(--inv);border-color:transparent;background:transparent}
+.chipind{position:absolute;top:0;height:100%;border-radius:999px;background:var(--ink);transition:transform .45s cubic-bezier(.34,1.3,.64,1),width .45s cubic-bezier(.34,1.3,.64,1)}
+.month{font:600 13px Inter;color:var(--ink2);margin:20px 0 8px}
+.field{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1.5px solid var(--ink);border-radius:16px;padding:4px 16px}
+.field input{border:0;outline:0;font:500 16px Inter;padding:11px 0;flex:1;background:transparent;color:var(--ink)}
+
+
+/* nudge splash */
+.spl{position:absolute;inset:0;z-index:85;overflow:hidden;display:flex;flex-direction:column}
+.spl .flood{position:absolute;border-radius:50%;background:var(--orange);width:2000px;height:2000px;left:calc(50% - 1000px)}
+.spl .body{position:relative;flex:1;display:flex;flex-direction:column;padding:54px 0 34px}
+.spl .x{position:absolute;left:18px;top:58px;width:36px;height:36px;border:0;background:none;color:#fff;opacity:.8;display:grid;place-items:center;cursor:pointer}
+.spl .stage{position:relative;height:300px;margin-top:58px;display:grid;place-items:center}
+.spl .ring{position:absolute;border:2px solid #fff;border-radius:50%}
+.spl .big{border:6px solid #fff;border-radius:50%;display:grid;place-items:center;font:700 56px 'Bricolage Grotesque',Inter}
+.spl .hand{position:absolute;left:calc(50% + 46px);top:calc(50% + 30px);width:72px;height:72px;border-radius:50%;background:#fff;color:var(--orange);display:grid;place-items:center;box-shadow:0 8px 18px rgba(0,0,0,.18)}
+.spl .ticks{position:absolute;left:calc(50% + 116px);top:calc(50% - 40px);width:20px;height:50px}
+.spl .ticks i{position:absolute;left:0;width:16px;height:3px;border-radius:2px;background:#fff}
+.spl h2{font:700 40px/1.1 'Bricolage Grotesque',Inter;color:#fff;text-align:center;margin:0;padding:0 24px}
+.spl .line{font:600 18px/1.35 Inter;color:#fff;opacity:.92;text-align:center;margin-top:10px;padding:0 32px}
+.spl .btns{padding:0 24px;display:flex;flex-direction:column;gap:12px}
+.spl .start{height:58px;border:0;border-radius:29px;background:#fff;color:var(--orange);font:600 17px Inter;display:flex;gap:8px;align-items:center;justify-content:center;cursor:pointer}
+.spl .nb{height:50px;border-radius:25px;border:1.5px solid #fff;background:transparent;color:#fff;font:600 15px Inter;display:flex;gap:6px;align-items:center;justify-content:center;cursor:pointer;transition:background .35s,border-color .35s,color .35s}
+.spl .nb.done{background:var(--mint);border-color:var(--mint);color:var(--dMint)}
+.spl .flyer{position:absolute;left:calc(50% - 18px);width:36px;height:36px;border-radius:50%;background:#fff;color:var(--orange);display:grid;place-items:center}
+.nban{position:absolute;left:12px;right:12px;top:58px;z-index:84;background:var(--ink);color:#fff;border-radius:24px;padding:14px 14px 8px;box-shadow:0 12px 30px rgba(0,0,0,.22);touch-action:none}
+.nban .tr{display:flex;gap:12px;align-items:center}.nban b{font:600 15px Inter}.nban small{display:block;font:13px Inter;opacity:.72;margin-top:2px}
+.nban .bb{display:flex;gap:8px;margin-top:12px}.nban .bb button{flex:1;height:42px;border-radius:21px;font:600 14px Inter;color:#fff;cursor:pointer;display:flex;gap:6px;align-items:center;justify-content:center}
+.nban .gr{width:36px;height:4px;border-radius:2px;background:var(--ink2);margin:8px auto 0}
+</style>
+</head>
+<body>
+<div class="bench">
+  <div class="mount" id="mount"><div class="phone" id="phone"><div class="hi"></div></div></div>
+  <div class="notes">
+    <h1>Friends F1.4, animated</h1>
+    <p>Group info (Figma 10c) and the nudge splash (10d). Same timings as the React Native kit.</p>
+    <h2>Nudges</h2>
+    <div class="nbtns"><button class="btnx" data-nudge="goal">Aariq nudges you</button><button class="btnx" data-nudge="vs">VS, behind</button><button class="btnx" data-nudge="group">Group nudge</button><button class="btnx" data-nudge="two">Two at once</button><button class="btnx" data-nudge="banner">Repeat nudge (banner)</button></div>
+    <h2>Group info</h2>
+    <div><span class="seg" role="group" aria-label="View as"><button id="r-admin" aria-pressed="true">Admin</button><button id="r-member" aria-pressed="false">Member</button></span><button class="btnx" id="reset">Reset</button><button class="btnx" id="replay">Replay open</button></div>
+    <p id="rmnote" style="display:none;margin-top:12px;font-size:13px"></p>
+    <h2>Try this</h2>
+    <ol>
+      <li>Tap the group name in the chat header.</li>
+      <li>Flip This month / All time. Rows re-sort and wins count up.</li>
+      <li>··· on Aariq → Make admin, then Remove.</li>
+      <li>Add people → pick two → Add. They slide into Members.</li>
+      <li>Leaderboard → See all for the podium.</li>
+      <li>Past challenges → filter chips.</li>
+      <li>Pencil → rename. Mute. Leave group.</li>
+      <li>Switch to Member to see what non-admins get.</li>
+    </ol>
+    <p style="margin-top:14px">Sample data. Pull the sheets down to dismiss them.</p>
+  </div>
+</div>
+<script>
+{
+const SPRING='cubic-bezier(.34,1.56,.64,1)', SOFT='cubic-bezier(.32,1.25,.5,1)', OUT='cubic-bezier(.22,1,.36,1)';
+const OS_RM=matchMedia('(prefers-reduced-motion: reduce)').matches; let RM=false; // preview plays motion even when the OS asks for less; the app itself respects it
+const A=(el,kf,o)=>el&&el.animate(kf,{fill:'both',...o,duration:RM?1:o.duration,delay:RM?0:(o.delay||0)});
+const phone=document.getElementById('phone'), mount=document.getElementById('mount');
+let scale=1;
+function fit(){const narrow=innerWidth<=900; const maxH=narrow?innerHeight*0.92:innerHeight-48; scale=Math.min(1,maxH/852,(innerWidth-36)/393); mount.style.transform=`scale(${scale})`; mount.style.width=393*scale+'px'; mount.style.height=852*scale+'px';}
+addEventListener('resize',fit); fit();
+
+const I={chevL:'<path d="m15 18-6-6 6-6"/>',chevR:'<path d="m9 18 6-6-6-6"/>',more:'<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',pencil:'<path d="M21.17 6.81a1 1 0 0 0-3.98-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"/><path d="m15 5 4 4"/>',trophy:'<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',userPlus:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6"/><path d="M22 11h-6"/>',bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',bellOff:'<path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5"/><path d="M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="m2 2 20 20"/>',crown:'<path d="M11.56 3.27a.5.5 0 0 1 .88 0l2.95 5.6a1 1 0 0 0 1.52.3l4.27-3.67a.5.5 0 0 1 .8.52l-2.83 10.25a1 1 0 0 1-.96.73H5.81a1 1 0 0 1-.96-.73L2.02 6.02a.5.5 0 0 1 .8-.52l4.27 3.67a1 1 0 0 0 1.52-.3z"/><path d="M5 21h14"/>',logOut:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',trash:'<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',user:'<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>',msg:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',shield:'<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',userMinus:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 11h-6"/>',info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',link:'<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',check:'<path d="M20 6 9 17l-5-5"/>',camera:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',flame:'<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',video:'<path d="m16 13 5.22 3.48a.5.5 0 0 0 .78-.42V7.87a.5.5 0 0 0-.75-.43L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/>',mic:'<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/>'};
+I.x='<path d="M18 6 6 18"/><path d="m6 6 12 12"/>'; I.hand='<path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>';
+const ic=(k,s=20,w=2)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
+const AVC={G:['peri','dPeri'],A:['butter','dButter'],S:['peach','orange'],M:['mint','dMint'],J:['powder','dPowder'],E:['powder','dPowder'],R:['mint','dMint']};
+const av=(l,s)=>{const [b,f]=AVC[l]||AVC.J;return `<div class="av" style="width:${s}px;height:${s}px;background:var(--${b});color:var(--${f});font-size:${Math.round(s*.42)}px">${l}</div>`};
+const flame=t=>`<div class="fl">${ic('flame',12,2.2)}<span class="sub">${t}</span></div>`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SB='<div class="sb"><span>9:41</span><i>'+'<svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="currentColor"/><rect x="5" y="5" width="3" height="7" rx="1" fill="currentColor"/><rect x="10" y="2" width="3" height="10" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx="1" fill="currentColor"/></svg><b></b></i></div>';
+
+const LB={month:[['gary',6,'3 wins in a row'],['me',5,'2 wins in a row'],['aariq',3,'No win streak'],['maya',1,'No win streak'],['jay',0,'No wins yet']],
+          all:[['me',14,'Best streak 4'],['gary',12,'Best streak 5'],['aariq',9,'Best streak 2'],['maya',3,'Best streak 1'],['jay',0,'No wins yet']]};
+const REC={month:[5,3,4],all:[14,6,4]};
+const PAST=[['November','VS · Push-ups','Nov 18 · Gary won with 64 · 5 racers','Lost','vs'],['November','Co-op · Squats','Nov 10 · 100 / 100 together','Done','coop'],['November','VS · Push-ups & squats','Nov 3 · You won with 88','Won','vs'],['October','Co-op · Push-ups','Oct 27 · 150 / 200 · missed by 50','Missed','coop'],['October','VS · Squats','Oct 20 · You won with 72','Won','vs'],['October','VS · Push-ups','Oct 14 · Aariq won with 41','Lost','vs']];
+const RES={Won:['mint','dMint'],Lost:['peach','orange'],Done:['powder','dPowder'],Missed:['muted','ink2']};
+const pill=(t,b,f)=>`<span class="pill" style="background:var(--${b});color:var(--${f})">${t}</span>`;
+
+let S, stack=[];
+function fresh(role){const admin=role==='admin';return {role,name:'Gym Army',muted:false,period:'month',filter:'all',ended:null,
+ members:[{id:'me',l:'S',name:'You',streak:'9 day streak',admin:admin,me:true,joined:'Oct 12'},{id:'gary',l:'G',name:'Gary',streak:'13 day streak',admin:true,joined:'Oct 12'},{id:'aariq',l:'A',name:'Aariq',streak:'4 day streak',admin:false,joined:'Oct 12'},{id:'maya',l:'M',name:'Maya',streak:'2 day streak',admin:false,joined:'Nov 2'},{id:'jay',l:'J',name:'Jay',streak:'No streak yet',admin:false,joined:'Nov 20'}],
+ friends:[{id:'ethan',l:'E',name:'Ethan',streak:'6 day streak'},{id:'gee',l:'G',name:'Gee',streak:'No streak yet'},{id:'ravi',l:'R',name:'Ravi',streak:'11 day streak'}],sel:new Set()};}
+const isAdmin=()=>S.members.find(m=>m.me).admin;
+const live=()=>S.members.filter(m=>!m.removed);
+const mem=id=>S.members.find(m=>m.id===id);
+
+/* ---------- navigation ---------- */
+function push(el,instant){const prev=stack[stack.length-1]; phone.insertBefore(el,phone.querySelector('.hi')); stack.push(el);
+ if(instant||!prev) return; A(el,[{transform:'translateX(100%)'},{transform:'none'}],{duration:380,easing:OUT}); A(prev,[{transform:'none',filter:'brightness(1)'},{transform:'translateX(-28%)',filter:'brightness(.94)'}],{duration:380,easing:OUT});}
+function pop(to){const cur=stack.pop(); let prev=stack[stack.length-1]; while(to&&prev&&prev!==to){prev.remove(); stack.pop(); prev=stack[stack.length-1];}
+ prev.getAnimations().forEach(a=>a.cancel()); A(prev,[{transform:'translateX(-28%)',filter:'brightness(.94)'},{transform:'none',filter:'brightness(1)'}],{duration:340,easing:OUT});
+ const a=A(cur,[{transform:'none'},{transform:'translateX(100%)'}],{duration:340,easing:OUT}); return a.finished.then(()=>cur.remove());}
+const mk=(html,id)=>{const d=document.createElement('div'); d.className='screen'; if(id) d.id=id; d.innerHTML=SB+html; return d;};
+
+/* ---------- toast / overlays ---------- */
+let toastEl=null;
+function toast(t,s){if(toastEl) toastEl.remove(); const d=document.createElement('div'); d.className='toast'; d.setAttribute('role','status'); d.innerHTML=`<div class="orby"></div><div><b>${esc(t)}</b>${s?`<span>${esc(s)}</span>`:''}</div>`; phone.appendChild(d); toastEl=d;
+ A(d,[{transform:'translateY(160%)'},{transform:'none'}],{duration:520,easing:SOFT}); A(d.querySelector('.orby'),[{transform:'scale(.4) rotate(-40deg)'},{transform:'none'}],{duration:600,delay:120,easing:SPRING});
+ setTimeout(()=>{if(toastEl!==d) return; A(d,[{transform:'none',opacity:1},{transform:'translateY(40px)',opacity:0}],{duration:260,easing:'ease-in'}).finished.then(()=>d.remove());},2600);}
+function overlay(inner,kind){const ov=document.createElement('div'); ov.className='ov'; ov.innerHTML='<div class="scrim"></div>'+inner; phone.insertBefore(ov,phone.querySelector('.hi'));
+ const box=ov.querySelector(kind==='sheet'?'.sheet':'.dlg');
+ A(ov.querySelector('.scrim'),[{opacity:0},{opacity:.4}],{duration:220,easing:'ease-out'});
+ if(kind==='sheet'){A(box,[{transform:'translateY(100%)'},{transform:'none'}],{duration:520,easing:SOFT}); [...box.querySelectorAll('[data-st]')].forEach((e,i)=>A(e,[{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:380,delay:120+i*35,easing:OUT}));}
+ else{box.style.transform='translateY(-50%)'; A(box,[{opacity:0,transform:'translateY(-50%) scale(.9)'},{opacity:1,transform:'translateY(-50%) scale(1)'}],{duration:420,easing:SPRING});}
+ const close=()=>{const sc=A(ov.querySelector('.scrim'),[{opacity:.4},{opacity:0}],{duration:220}); const out=kind==='sheet'?A(box,[{transform:getComputedStyle(box).transform==='none'?'none':getComputedStyle(box).transform},{transform:'translateY(100%)'}],{duration:280,easing:'cubic-bezier(.4,0,1,1)'}):A(box,[{opacity:1,transform:'translateY(-50%) scale(1)'},{opacity:0,transform:'translateY(-50%) scale(.94)'}],{duration:180,easing:'ease-in'}); return Promise.all([sc.finished,out.finished]).then(()=>ov.remove());};
+ ov.querySelector('.scrim').onclick=close;
+ if(kind==='sheet') dragDismiss(box,close);
+ return {ov,box,close};}
+function dragDismiss(box,close){let y0=null,dy=0; box.addEventListener('pointerdown',e=>{if(e.target.closest('input,button,.tap')) return; y0=e.clientY; dy=0; box.setPointerCapture(e.pointerId);});
+ box.addEventListener('pointermove',e=>{if(y0==null) return; dy=Math.max(0,(e.clientY-y0)/scale); box.getAnimations().forEach(a=>a.cancel()); box.style.transform=`translateY(${dy}px)`;});
+ box.addEventListener('pointerup',()=>{if(y0==null) return; y0=null; if(dy>90){close();} else {A(box,[{transform:`translateY(${dy}px)`},{transform:'none'}],{duration:420,easing:SOFT}).finished.then(()=>box.style.transform='');}});}
+
+/* ---------- small motion helpers ---------- */
+function countUp(el,to,from=0,dur=650,delay=0){if(RM){el.textContent=to;return;} el.textContent=from; setTimeout(()=>{const st=performance.now(); const f=t=>{const p=Math.min(1,(t-st)/dur), e=1-Math.pow(1-p,3); el.textContent=Math.round(from+(to-from)*e); if(p<1) requestAnimationFrame(f);}; requestAnimationFrame(f);},delay);}
+function roll(el,val){const old=el.firstElementChild; const n=document.createElement('span'); n.textContent=val; n.style.position='absolute'; n.style.left='0'; n.style.top='0'; el.appendChild(n);
+ const up=+val>+old.textContent?1:-1; A(old,[{transform:'none'},{transform:`translateY(${-100*up}%)`}],{duration:320,easing:OUT}); A(n,[{transform:`translateY(${100*up}%)`},{transform:'none'}],{duration:420,easing:SPRING}).finished.then(()=>{old.remove(); n.style.position='';});}
+function stagger(nodes,base=0,step=45,dist=16){[...nodes].forEach((e,i)=>A(e,[{opacity:0,transform:`translateY(${dist}px)`},{opacity:1,transform:'none'}],{duration:460,delay:base+i*step,easing:OUT}));}
+function flip(container,render){const first={}; container.querySelectorAll('[data-id]').forEach(e=>first[e.dataset.id]=e.getBoundingClientRect().top); render();
+ container.querySelectorAll('[data-id]').forEach(e=>{const f=first[e.dataset.id]; if(f==null){A(e,[{opacity:0,transform:'scale(.9)'},{opacity:1,transform:'none'}],{duration:360,easing:SPRING}); return;} const dy=(f-e.getBoundingClientRect().top)/scale; if(Math.abs(dy)>1) A(e,[{transform:`translateY(${dy}px)`},{transform:'none'}],{duration:560,easing:SOFT});});}
+function collapse(el){const h=el.offsetHeight; A(el,[{transform:'none',opacity:1},{transform:'translateX(-40px)',opacity:0}],{duration:200,easing:'ease-in'}).finished.then(()=>{el.style.overflow='hidden'; A(el,[{height:h+'px'},{height:'0px'}],{duration:260,easing:OUT}).finished.then(()=>el.remove());});}
+function expand(el,delay=0){const h=el.offsetHeight; el.style.overflow='hidden'; A(el,[{height:'0px',opacity:0},{height:h+'px',opacity:1}],{duration:380,delay,easing:OUT}).finished.then(()=>{el.style.overflow='';}); A(el,[{background:'var(--orangeSoft)'},{background:'var(--orangeSoft)',offset:.5},{background:'transparent'}],{duration:1400,delay,easing:'ease-out'});}
+
+/* ---------- CHAT ---------- */
+function chatScreen(){const s=mk(`
+ <div class="chathead"><button class="ib tap" aria-label="Back">${ic('chevL',24)}</button>
+  <div class="hdrtap tap" id="openInfo" role="button" tabindex="0" aria-label="Group info"><div class="stack" id="chatStack">${live().slice(1,4).map(m=>av(m.l,28)).join('')}</div><div><div class="t15" id="chatName">${esc(S.name)}</div><div class="sub"><span id="chatCount">${live().length}</span> members</div></div><div class="hint"></div></div>
+  <div class="grow"></div><button class="ib tap" style="background:var(--ink);color:#fff" aria-label="Challenge">${ic('trophy',20)}</button></div>
+ <div class="thread" id="thread"><div class="sys" style="background:none">Today</div>
+  <div class="card" style="padding:16px"><div style="display:flex;gap:8px;align-items:center">${pill('Co-op','mint','dMint')}<span class="t15 grow">Squats · 2 days left</span><span class="sub" style="color:var(--dMint);font-weight:600">● LIVE</span></div>
+   <div class="sub" style="margin:8px 0">Gary started a co-op for the group</div><div><span class="h" style="font-size:34px">60</span> <span style="color:var(--ink2)">/ 100 squats together</span></div>
+   <div style="display:flex;gap:2px;height:10px;border-radius:5px;overflow:hidden;background:var(--muted);margin:10px 0 14px"><i style="width:30%;background:var(--dPeri)"></i><i style="width:20%;background:var(--orange)"></i><i style="width:10%;background:var(--dButter)"></i></div>
+   <button class="btn" style="background:var(--orange);color:#fff;padding:13px;display:flex;gap:8px;justify-content:center;align-items:center">${ic('video',18)}Add your squats</button></div>
+  <div class="sys">Gary did 30 squats · +30 to the team</div>
+  <div class="bub">who's carrying who</div><div class="sys">Aariq hit his daily goals</div><div class="bub">gee wake up</div><div class="bub mine">doing mine after work</div></div>
+ <div class="composer" id="composer"><button class="ib tap boxed" aria-label="Challenge">${ic('trophy',20)}</button><div class="in">Message ${esc(S.name)}…</div><button class="ib" style="background:var(--ink);color:#fff;width:32px;height:32px">${ic('mic',16)}</button></div>`,'s-chat');
+ s.querySelector('#openInfo').onclick=()=>{s.querySelector('.hint')?.remove(); openInfo();};
+ return s;}
+
+/* ---------- INFO ---------- */
+function lbRows(){return LB[S.period].filter(([id])=>!mem(id).removed).slice(0,3).map(([id,w,st],i)=>{const m=mem(id);return `<div class="lbr ${m.me?'me':''}" data-id="${id}"><div class="rk">${i===0?`<span style="color:var(--dButter)">${ic('crown',18)}</span>`:i+1}</div>${av(m.l,36)}<div class="grow"><div class="t15">${m.name}</div>${flame(st)}</div><div class="wins"><b data-w="${w}">${w}</b><span>wins</span></div></div>`}).join('');}
+function memRow(m){const canAct=!m.me; return `<div class="rowwrap" data-mid="${m.id}"><div class="row ${canAct?'tap':''}" ${canAct?'data-open':''} role="${canAct?'button':''}">${av(m.l,40)}<div class="grow"><div class="nm"><span class="t15">${m.name}</span>${m.admin?pill('Admin','peri','dPeri'):''}</div>${flame(m.streak)}</div>${canAct&&isAdmin()?`<span style="color:var(--ink3)">${ic('more',20)}</span>`:''}</div></div>`;}
+function stackHTML(){const L=live(); const shown=L.slice(0,3); const extra=L.length-3; return shown.map(m=>av(m.l,64)).join('')+(extra>0?`<div class="av" id="plusN" style="width:64px;height:64px;background:var(--muted);color:var(--ink2);font-size:18px">+${extra}</div>`:'');}
+function infoScreen(){const adm=isAdmin(); const s=mk(`
+ <div class="topbar"><button class="ib tap" data-back aria-label="Back">${ic('chevL',24)}</button>${adm?`<button class="ib boxed tap" id="edit" aria-label="Edit group">${ic('pencil',18)}</button>`:''}</div>
+ <div class="content">
+  <div style="text-align:center"><div class="stack" id="bigStack">${stackHTML()}</div>
+   <div class="h" id="gname" style="font-size:28px;margin-top:10px">${esc(S.name)}</div><div class="sub" style="font-size:13px" id="meta"><span class="cnt" id="mcount"><span>${live().length}</span></span> members · started Oct 12</div></div>
+  <div class="acts"><button class="act primary tap" id="challenge">${ic('trophy',20)}Challenge</button><button class="act tap" id="addp">${ic('userPlus',20)}Add people</button><button class="act tap" id="mute"><span id="muteIc">${ic('bell',20)}</span><span id="muteLb">Mute</span></button></div>
+  <div data-rise><div class="title"><span class="t15">Live now</span></div>
+   <div class="card tap" id="livecard" style="padding:14px 16px"><div style="display:flex;gap:8px;align-items:center">${pill('Co-op','mint','dMint')}<span class="t14 grow">Squats · 2 days left</span><span style="color:var(--ink3)">${ic('chevR',16)}</span></div>
+    <div style="display:flex;gap:2px;height:10px;border-radius:5px;overflow:hidden;background:var(--muted);margin:10px 0"><i class="seg1" style="width:30%;background:var(--dPeri)"></i><i class="seg1" style="width:20%;background:var(--orange)"></i><i class="seg1" style="width:10%;background:var(--dButter)"></i></div>
+    <div class="sub">60 / 100 squats together · 40 to go</div></div></div>
+  <div data-rise><div class="title"><span class="t15">Leaderboard</span><span class="link" id="lbAll" role="button" tabindex="0">See all</span></div>
+   <div class="card"><div class="toggle" data-v="${S.period}" id="tg"><div class="thumb"></div><button data-p="month" aria-pressed="${S.period==='month'}">This month</button><button data-p="all" aria-pressed="${S.period==='all'}">All time</button></div>
+    <div id="lb">${lbRows()}</div><div class="note">Ranked by group challenge wins. Co-op wins count for everyone in it.</div></div></div>
+  <div data-rise><div class="title"><span class="t15">Members · <span class="cnt" id="mcount2"><span>${live().length}</span></span></span></div>
+   <div class="card" id="members"><div class="row tap" id="addRow"><div class="av" style="width:40px;height:40px;background:var(--orangeSoft);color:var(--orange)">${ic('userPlus',18)}</div><span class="t15" style="color:var(--orange)">Add people</span></div>${live().map(memRow).join('')}</div></div>
+  <div data-rise><div class="title"><span class="t15">Past challenges</span><span class="link" id="pastAll" role="button" tabindex="0">See all</span></div>
+   <div class="card">${PAST.slice(0,3).map(p=>`<div class="row tap"><div class="grow"><div class="t15">${p[1]}</div><div class="sub">${p[2]}</div></div>${pill(p[3],...RES[p[3]])}</div>`).join('')}</div></div>
+  <div data-rise style="margin-top:24px"><div class="card danger"><div class="row tap" id="leave">${ic('logOut',18)}<span class="t15 grow">Leave group</span></div>${adm?`<div class="row tap" id="del">${ic('trash',18)}<span class="t15 grow">Delete group</span></div>`:''}</div></div>
+ </div>`,'s-info');
+ const q=x=>s.querySelector(x);
+ q('[data-back]').onclick=()=>pop();
+ q('#tg').onclick=e=>{const b=e.target.closest('button'); if(!b||b.dataset.p===S.period) return; S.period=b.dataset.p; q('#tg').dataset.v=S.period; q('#tg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.p===S.period));
+  const old={}; q('#lb').querySelectorAll('[data-id]').forEach(r=>old[r.dataset.id]=+r.querySelector('[data-w]').textContent);
+  flip(q('#lb'),()=>{q('#lb').innerHTML=lbRows();}); q('#lb').querySelectorAll('[data-w]').forEach(b=>{const id=b.closest('[data-id]').dataset.id; countUp(b,+b.dataset.w,old[id]??0,600,80);});
+  const cr=q('#lb .rk svg'); if(cr) A(cr,[{transform:'translateY(-14px) rotate(-20deg)',opacity:0},{transform:'none',opacity:1}],{duration:600,delay:200,easing:SPRING});};
+ q('#members').onclick=e=>{const r=e.target.closest('[data-open]'); if(r) memberSheet(r.closest('[data-mid]').dataset.mid);};
+ q('#addRow').onclick=q('#addp').onclick=()=>addPeople();
+ q('#lbAll').onclick=()=>leaderboard();
+ q('#pastAll').onclick=()=>past();
+ q('#challenge').onclick=()=>toast('Opens the group challenge sheet','VS or Co-op, from section 10 · Friends');
+ q('#livecard').onclick=()=>toast('Opens the live co-op view','60 / 100 squats together');
+ q('#mute').onclick=()=>{S.muted=!S.muted; q('#muteIc').innerHTML=ic(S.muted?'bellOff':'bell',20); q('#muteLb').textContent=S.muted?'Muted':'Mute';
+  A(q('#muteIc'),[{transform:'rotate(0)'},{transform:'rotate(-18deg)'},{transform:'rotate(14deg)'},{transform:'rotate(-8deg)'},{transform:'rotate(0)'}],{duration:520,easing:'ease-out'});
+  toast(S.muted?'Group muted':'Notifications back on',S.muted?'Challenge results still come through':'');};
+ if(q('#edit')) q('#edit').onclick=()=>editSheet();
+ q('#leave').onclick=()=>leaveDialog();
+ if(q('#del')) q('#del').onclick=()=>deleteDialog();
+ return s;}
+function openInfo(){const s=infoScreen(); push(s); entrance(s);}
+function entrance(s){const q=x=>s.querySelector(x);
+ [...q('#bigStack').children].forEach((e,i)=>A(e,[{transform:'scale(.3)',opacity:0},{transform:'none',opacity:1}],{duration:620,delay:140+i*70,easing:SPRING}));
+ stagger([q('#gname'),q('#meta')],300,60,10);
+ [...s.querySelectorAll('.act')].forEach((e,i)=>A(e,[{transform:'translateY(14px) scale(.9)',opacity:0},{transform:'none',opacity:1}],{duration:520,delay:360+i*50,easing:SPRING}));
+ stagger(s.querySelectorAll('[data-rise]'),460,60,18);
+ s.querySelectorAll('.seg1').forEach((e,i)=>{e.style.transformOrigin='left'; A(e,[{transform:'scaleX(0)'},{transform:'none'}],{duration:600,delay:640+i*90,easing:OUT});});
+ s.querySelectorAll('#lb [data-w]').forEach((b,i)=>countUp(b,+b.dataset.w,0,700,720+i*60));}
+const info=()=>document.getElementById('s-info');
+function syncCounts(){const n=live().length; const i=info(); if(i){roll(i.querySelector('#mcount'),n); roll(i.querySelector('#mcount2'),n); const st=i.querySelector('#bigStack'); st.innerHTML=stackHTML(); const p=st.querySelector('#plusN'); if(p) A(p,[{transform:'scale(1.25)'},{transform:'none'}],{duration:500,easing:SPRING});}
+ const c=document.getElementById('chatCount'); if(c) c.textContent=n;}
+
+/* ---------- MEMBER SHEET ---------- */
+function memberSheet(id){const m=mem(id), adm=isAdmin(); const opts=[['user','View profile'],['msg','Message'],['trophy','Challenge '+m.name]];
+ if(adm){opts.push(['shield',m.admin?'Remove admin':'Make admin',0,m.admin?'':'Can add & remove']); opts.push(['userMinus','Remove from group',1]);}
+ const {box,close}=overlay(`<div class="sheet" role="dialog" aria-label="${m.name}"><div class="handle"></div>
+  <div data-st style="display:flex;gap:12px;align-items:center;margin-bottom:16px">${av(m.l,52)}<div><div class="h" style="font-size:24px">${m.name}</div>${flame(m.streak+' · joined '+m.joined)}</div></div>
+  <div class="card">${opts.map(([i,t,d,tr],k)=>`<div class="row tap" data-st data-k="${k}" style="padding:15px 16px;${d?'color:var(--dRed)':''}">${ic(i,20)}<span class="t15 grow">${t}</span>${tr?`<span class="sub" style="color:var(--ink3)">${tr}</span>`:d?'':`<span style="color:var(--ink3)">${ic('chevR',16)}</span>`}</div>`).join('')}</div>
+  ${adm?'':`<div data-st class="sub" style="display:flex;gap:6px;align-items:center;margin-top:12px;color:var(--ink3)">${ic('info',14)}Only admins can add admins or remove people.</div>`}</div>`,'sheet');
+ box.querySelectorAll('[data-k]').forEach(r=>r.onclick=()=>{const t=opts[+r.dataset.k][1];
+  if(t==='Remove from group'){close().then(()=>removeDialog(id));}
+  else if(t==='Make admin'||t==='Remove admin'){close().then(()=>toggleAdmin(id));}
+  else {close(); toast(t.startsWith('Challenge')?'Opens the challenge sheet':t==='Message'?'Opens your chat with '+m.name:'Opens '+m.name+"'s profile");}});}
+function toggleAdmin(id){const m=mem(id); m.admin=!m.admin; const row=info().querySelector(`[data-mid="${id}"]`); const fresh=document.createElement('div'); fresh.innerHTML=memRow(m); const nr=fresh.firstElementChild; row.replaceWith(nr);
+ if(m.admin){const p=nr.querySelector('.pill'); A(p,[{transform:'scale(0)'},{transform:'scale(1.2)',offset:.6},{transform:'none'}],{duration:560,easing:'ease-out'}); A(p,[{boxShadow:'0 0 0 0 rgba(79,95,214,.5)'},{boxShadow:'0 0 0 10px rgba(79,95,214,0)'}],{duration:800,delay:200});}
+ toast(m.admin?m.name+' is now an admin':m.name+' is no longer an admin',m.admin?'They can add and remove people':'');}
+
+/* ---------- DIALOGS ---------- */
+function dialog({icon,title,body,note,cta,onConfirm}){const {box,close}=overlay(`<div class="dlg" role="alertdialog" aria-label="${esc(title)}">${icon}<div class="h" style="font-size:24px;line-height:1.15">${esc(title)}</div><div style="color:var(--ink2);font-size:14px">${body}</div>${note||''}<div style="height:4px"></div><button class="btn red tap" data-ok>${cta}</button><button class="btn ghost tap" data-no>Cancel</button></div>`,'dialog');
+ A(box.firstElementChild,[{transform:'scale(.4)'},{transform:'none'}],{duration:620,delay:80,easing:SPRING});
+ box.querySelector('[data-no]').onclick=close; box.querySelector('[data-ok]').onclick=()=>close().then(onConfirm);}
+const noteBox=(t,b,f)=>`<div class="notebox" style="background:var(--${b});color:var(--${f})">${ic('info',16)}<span>${t}</span></div>`;
+function removeDialog(id){const m=mem(id); dialog({icon:av(m.l,64),title:`Remove ${m.name}?`,body:"They leave the chat and can't join new group challenges. Their past results stay in Past challenges.",note:noteBox(id==='aariq'?'He has 10 squats in the live co-op. Those still count.':'Any reps in a live challenge still count.','butter','dButter'),cta:'Remove',
+ onConfirm:()=>{m.removed=true; collapse(info().querySelector(`[data-mid="${id}"]`)); setTimeout(()=>{syncCounts(); const lb=info().querySelector('#lb'); flip(lb,()=>{lb.innerHTML=lbRows();});},300); toast(`${m.name} removed`,`Gym Army chat shows "You removed ${m.name}"`);}});}
+function leaveDialog(){const adm=isAdmin(); dialog({icon:`<div class="av" style="width:64px;height:64px;background:var(--red);color:var(--dRed)">${ic('logOut',28)}</div>`,title:`Leave ${S.name}?`,body:"You'll leave the chat and the live co-op. Your 20 squats stay in the team total, and your past wins stay in Past challenges.",note:adm?noteBox('Gary stays admin. If no admin is left, the longest member becomes admin.','peri','dPeri'):'',cta:'Leave group',onConfirm:()=>endGroup('left')});}
+function deleteDialog(){dialog({icon:`<div class="av" style="width:64px;height:64px;background:var(--red);color:var(--dRed)">${ic('trash',28)}</div>`,title:`Delete ${S.name}?`,body:`Deletes the chat for all ${live().length} members and ends the live co-op. This can't be undone.`,cta:'Delete for everyone',onConfirm:()=>endGroup('deleted')});}
+function endGroup(kind){S.ended=kind; const chat=document.getElementById('s-chat'); pop(chat).then(()=>{const c=chat.querySelector('#composer'); const bar=document.createElement('div'); bar.className='leftbar'; bar.textContent=kind==='left'?`You left ${S.name}`:`${S.name} was deleted`; c.replaceWith(bar); A(bar,[{transform:'translateY(30px)',opacity:0},{transform:'none',opacity:1}],{duration:460,easing:SOFT});
+  const th=chat.querySelector('#thread'); const sys=document.createElement('div'); sys.className='sys'; sys.textContent=kind==='left'?'You left the group':'You deleted the group'; th.appendChild(sys); A(sys,[{transform:'scale(.6)',opacity:0},{transform:'none',opacity:1}],{duration:500,easing:SPRING}); chat.scrollTo({top:chat.scrollHeight,behavior:RM?'auto':'smooth'});
+  toast(kind==='left'?'You left '+S.name:S.name+' deleted','Reset the prototype to try again');});}
+
+/* ---------- ADD PEOPLE ---------- */
+function addPeople(){S.sel=new Set(); const inGroup=live().filter(m=>!m.me&&['gary','aariq'].includes(m.id));
+ const s=mk(`<div class="topbar"><button class="ib tap" data-back aria-label="Back">${ic('chevL',24)}</button></div><div class="content">
+  <div class="h" style="font-size:30px">Add people</div><div class="sub" style="font-size:13px">to ${esc(S.name)} · ${live().length} of 20 spots used</div>
+  <div class="search" style="margin-top:20px">${ic('search',18)}Search friends</div>
+  <div class="card" style="margin-top:12px"><div class="row tap" id="invite"><div class="av" style="width:44px;height:44px;background:var(--orangeSoft);color:var(--orange)">${ic('link',20)}</div><div class="grow"><div class="t15">Share group invite link</div><div class="sub">Friends join straight into ${esc(S.name)}</div></div><span style="color:var(--ink3)">${ic('chevR',16)}</span></div></div>
+  <div class="t15" style="margin:22px 0 10px">Your friends</div>
+  <div class="card" id="fl">${S.friends.filter(f=>!f.added).map(f=>`<div class="row tap" data-f="${f.id}" role="checkbox" aria-checked="false">${av(f.l,40)}<div class="grow"><div class="t15">${f.name}</div>${flame(f.streak)}</div><div class="cb">${ic('check',14,3)}</div></div>`).join('')}${inGroup.map(m=>`<div class="row" style="opacity:.45">${av(m.l,40)}<div class="grow"><div class="t15">${m.name}</div>${flame(m.streak)}</div><span class="sub" style="font-weight:600">In group</span></div>`).join('')}</div></div>
+  <div class="cta"><button class="btn dark tap" id="go" disabled><span class="cnt" style="height:1.4em"><span>Select friends</span></span></button></div>`);
+ const q=x=>s.querySelector(x); q('[data-back]').onclick=()=>pop();
+ q('#invite').onclick=()=>toast('Invite link copied','Anyone with it joins '+S.name);
+ const label=()=>S.sel.size===0?'Select friends':`Add ${S.sel.size} ${S.sel.size===1?'person':'people'}`;
+ q('#fl').onclick=e=>{const r=e.target.closest('[data-f]'); if(!r) return; const id=r.dataset.f, cb=r.querySelector('.cb'); S.sel.has(id)?S.sel.delete(id):S.sel.add(id); const on=S.sel.has(id); cb.classList.toggle('on',on); r.setAttribute('aria-checked',on);
+  A(cb,[{transform:'scale(.6)'},{transform:'scale(1.15)',offset:.6},{transform:'none'}],{duration:420,easing:'ease-out'});
+  const go=q('#go'); go.disabled=S.sel.size===0; const wrap=go.firstElementChild, old=wrap.firstElementChild; if(old.textContent===label()) return; const n=document.createElement('span'); n.textContent=label(); n.style.cssText='position:absolute;left:0;right:0;top:0'; wrap.appendChild(n);
+  A(old,[{transform:'none',opacity:1},{transform:'translateY(-100%)',opacity:0}],{duration:220,easing:OUT}); A(n,[{transform:'translateY(100%)',opacity:0},{transform:'none',opacity:1}],{duration:380,easing:SPRING}).finished.then(()=>{old.remove(); n.style.position='';});
+  A(go,[{transform:'scale(1)'},{transform:'scale(1.04)'},{transform:'scale(1)'}],{duration:300,easing:'ease-out'});};
+ q('#go').onclick=()=>{const ids=[...S.sel]; const added=S.friends.filter(f=>ids.includes(f.id)); added.forEach(f=>{f.added=true; S.members.push({id:f.id,l:f.l,name:f.name,streak:f.streak,admin:false,joined:'today',fresh:true});});
+  pop().then(()=>{const list=info().querySelector('#members'); added.forEach((f,i)=>{const d=document.createElement('div'); d.innerHTML=memRow(mem(f.id)); const el=d.firstElementChild; list.appendChild(el); expand(el,i*120);}); syncCounts();
+   const last=list.lastElementChild; last.scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});
+   toast(added.map(f=>f.name).join(' and ')+(added.length>1?' were':' was')+' added',`Gym Army chat says hi for you`);});};
+ push(s); stagger(s.querySelectorAll('#fl .row'),180,50,12);}
+
+/* ---------- LEADERBOARD ---------- */
+function leaderboard(){const s=mk(`<div class="topbar"><button class="ib tap" data-back aria-label="Back">${ic('chevL',24)}</button></div><div class="content">
+  <div class="h" style="font-size:30px">Leaderboard</div><div class="sub" style="font-size:13px">${esc(S.name)} · group challenge wins</div>
+  <div class="toggle" data-v="${S.period}" id="tg2" style="margin:18px 0 0"><div class="thumb"></div><button data-p="month" aria-pressed="${S.period==='month'}">This month</button><button data-p="all" aria-pressed="${S.period==='all'}">All time</button></div>
+  <div id="pod"></div></div>`);
+ const q=x=>s.querySelector(x); q('[data-back]').onclick=()=>{pop(); syncLb();};
+ const draw=()=>{const L=LB[S.period].filter(([id])=>!mem(id).removed); const top=L.slice(0,3), H=[128,96,76], BG=['butter','peach','muted'], order=[1,0,2]; const r=REC[S.period];
+  q('#pod').innerHTML=`<div class="podium">${order.map(i=>{const t=top[i]; if(!t) return '<div></div>'; const m=mem(t[0]); return `<div class="place" data-i="${i}">${i===0?`<span class="crown" style="color:var(--dButter)">${ic('crown',24)}</span>`:''}<div class="pav">${av(m.l,i===0?60:50)}</div><div class="t14">${m.name}</div><div class="block" style="height:${H[i]}px;background:var(--${BG[i]})"><b data-w="${t[1]}">${t[1]}</b><span>wins</span></div></div>`}).join('')}</div>
+   <div class="card" style="margin-top:12px">${L.slice(3).map(([id,w,st],k)=>{const m=mem(id);return `<div class="row" data-r><span class="t15" style="color:var(--ink2);width:16px">${k+4}</span>${av(m.l,36)}<div class="grow"><div class="t15">${m.name}</div><div class="sub">${st}</div></div><div class="wins"><b data-w="${w}">${w}</b><span>${w===1?'win':'wins'}</span></div></div>`}).join('')}</div>
+   <div class="card" data-r style="margin-top:12px;padding:14px 16px"><div class="t14" style="margin-bottom:12px">Your record in ${esc(S.name)}</div><div class="stats">${[[r[0],'Won','mint'],[r[1],'Lost','peach'],[r[2],'Best streak','butter']].map(([v,l,b])=>`<div class="stat" style="background:var(--${b})"><b data-w="${v}">${v}</b><span>${l}</span></div>`).join('')}</div></div>
+   <div class="note" data-r style="padding:12px 0">Co-op wins count for everyone in the group, even with 0 reps.</div>`;
+  const pl=[...q('#pod').querySelectorAll('.place')]; const delayOf=i=>({2:0,1:90,0:180})[i];
+  pl.forEach(p=>{const i=+p.dataset.i, d=delayOf(i); A(p.querySelector('.block'),[{transform:'scaleY(0)'},{transform:'none'}],{duration:700,delay:d,easing:SOFT}); A(p.querySelector('.pav'),[{transform:'translateY(40px) scale(.5)',opacity:0},{transform:'none',opacity:1}],{duration:640,delay:d+220,easing:SPRING}); A(p.querySelector('.t14'),[{opacity:0},{opacity:1}],{duration:300,delay:d+320});
+   const b=p.querySelector('[data-w]'); countUp(b,+b.dataset.w,0,700,d+200);});
+  const cr=q('.crown'); if(cr) A(cr,[{transform:'translateY(-40px) rotate(-25deg)',opacity:0},{transform:'translateY(4px) rotate(8deg)',opacity:1,offset:.7},{transform:'none',opacity:1}],{duration:700,delay:620,easing:'ease-out'});
+  stagger(q('#pod').querySelectorAll('[data-r]'),420,60,14); q('#pod').querySelectorAll('[data-r] [data-w]').forEach((b,i)=>countUp(b,+b.dataset.w,0,600,520+i*40));};
+ q('#tg2').onclick=e=>{const b=e.target.closest('button'); if(!b||b.dataset.p===S.period) return; S.period=b.dataset.p; q('#tg2').dataset.v=S.period; q('#tg2').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.p===S.period)); A(q('#pod'),[{opacity:1,transform:'none'},{opacity:0,transform:'scale(.97)'}],{duration:160}).finished.then(()=>{q('#pod').getAnimations().forEach(a=>a.cancel()); draw();});};
+ push(s); setTimeout(draw,200);}
+function syncLb(){const i=info(); if(!i) return; const tg=i.querySelector('#tg'); if(tg.dataset.v===S.period) return; tg.dataset.v=S.period; tg.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.p===S.period)); i.querySelector('#lb').innerHTML=lbRows();}
+
+/* ---------- PAST CHALLENGES ---------- */
+function past(){const F=[['all','All'],['vs','VS'],['coop','Co-op'],['won','Won by you']];
+ const s=mk(`<div class="topbar"><button class="ib tap" data-back aria-label="Back">${ic('chevL',24)}</button></div><div class="content">
+  <div class="h" style="font-size:30px">Past challenges</div><div class="sub" style="font-size:13px">${esc(S.name)} · 9 challenges</div>
+  <div class="chips" id="chips"><div class="chipind"></div>${F.map(([k,t])=>`<button class="chip" data-f="${k}" aria-pressed="${S.filter===k}">${t}</button>`).join('')}</div><div id="plist"></div></div>`);
+ const q=x=>s.querySelector(x); q('[data-back]').onclick=()=>pop();
+ const ind=q('.chipind');
+ const place=(instant)=>{const c=q(`.chip[data-f="${S.filter}"]`); if(instant){ind.style.transition='none';} ind.style.width=c.offsetWidth+'px'; ind.style.transform=`translateX(${c.offsetLeft}px)`; if(instant){ind.offsetWidth; ind.style.transition='';}};
+ const list=()=>{const items=PAST.filter(p=>S.filter==='all'||(S.filter==='won'?p[3]==='Won':p[4]===S.filter)); let html='',m=''; let open=false;
+  items.forEach(p=>{if(p[0]!==m){if(open) html+='</div>'; html+=`<div class="month">${p[0]}</div><div class="card">`; m=p[0]; open=true;} html+=`<div class="row tap" data-pr><div class="grow"><div class="t15">${p[1]}</div><div class="sub">${p[2]}</div></div>${pill(p[3],...RES[p[3]])}<span style="color:var(--ink3)">${ic('chevR',16)}</span></div>`;});
+  if(open) html+='</div>'; q('#plist').innerHTML=html||'<div class="sub" style="padding:30px 0;text-align:center">Nothing here yet.</div>';
+  stagger(q('#plist').querySelectorAll('.month,[data-pr]'),0,35,10); q('#plist').querySelectorAll('[data-pr]').forEach(r=>r.onclick=()=>toast('Opens the result screen','VS won / lost / tie or Co-op done, section 12'));};
+ q('#chips').onclick=e=>{const c=e.target.closest('.chip'); if(!c||c.dataset.f===S.filter) return; S.filter=c.dataset.f; q('#chips').querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f===S.filter)); place();
+  A(q('#plist'),[{opacity:1},{opacity:0}],{duration:120}).finished.then(()=>{q('#plist').getAnimations().forEach(a=>a.cancel()); list();});};
+ push(s); requestAnimationFrame(()=>{place(true); list();});}
+
+/* ---------- EDIT ---------- */
+function editSheet(){const {box,close}=overlay(`<div class="sheet" role="dialog" aria-label="Edit group"><div class="handle"></div>
+  <div data-st class="h" style="font-size:24px;margin-bottom:18px">Edit group</div>
+  <div data-st style="display:flex;gap:14px;align-items:center;margin-bottom:18px"><div class="av" style="width:64px;height:64px;background:var(--peach);color:var(--orange);font-size:22px">GA</div><button class="btn tap" id="photo" style="width:auto;padding:10px 14px;background:var(--card);border:1px solid var(--line);font-size:14px;display:flex;gap:8px;align-items:center;color:var(--ink)">${ic('camera',16)}Change photo</button></div>
+  <div data-st class="sub" style="font-weight:600;font-size:13px;margin-bottom:6px">Group name</div>
+  <div data-st class="field"><input id="nm" maxlength="30" value="${esc(S.name)}" aria-label="Group name"><span class="sub" style="color:var(--ink3)" id="ct">${S.name.length}/30</span></div>
+  <button data-st class="btn dark tap" id="save" style="margin-top:18px">Save</button></div>`,'sheet');
+ const nm=box.querySelector('#nm'), save=box.querySelector('#save'); nm.oninput=()=>{box.querySelector('#ct').textContent=nm.value.length+'/30'; save.disabled=!nm.value.trim()||nm.value.trim()===S.name;}; save.disabled=true;
+ box.querySelector('#photo').onclick=()=>toast('Opens the photo picker');
+ save.onclick=()=>{const v=nm.value.trim(); S.name=v; close().then(()=>{const g=info().querySelector('#gname'); A(g,[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-8px)'}],{duration:160}).finished.then(()=>{g.getAnimations().forEach(a=>a.cancel()); g.textContent=v; A(g,[{opacity:0,transform:'translateY(10px) scale(.92)'},{opacity:1,transform:'none'}],{duration:520,easing:SPRING});});
+  const cn=document.getElementById('chatName'); if(cn) cn.textContent=v; toast('Renamed to '+v,'Everyone sees the new name');});};}
+
+
+/* ---------- NUDGE SPLASH (mirrors components/NudgeSplash.tsx) ---------- */
+const NUDGES={goal:{from:[['A','Aariq']],title:'Aariq nudged you',line:'12 push-ups left. Your move.',start:'Start push-ups'},
+ vs:{from:[['M','Maya']],title:'Maya nudged you',line:"She's 20 squats ahead.",start:'Start squats'},
+ group:{from:[['G','Gary']],title:'Gary nudged Gym Army',line:'40 squats left in the co-op.',start:'Add squats'},
+ two:{from:[['A','Aariq'],['G','Gary']],title:'Aariq and Gary nudged you',line:'12 push-ups left. Your move.',start:'Start push-ups'}};
+let splEl=null;
+function nudgeSplash(k){if(splEl) splEl.remove(); document.querySelector('.nban')?.remove(); const n=NUDGES[k], two=n.from.length>1;
+ const bigAv=(l,s)=>{const [b,f]=AVC[l];return `<div class="big" style="width:${s}px;height:${s}px;background:var(--${b});color:var(--${f});font-size:${Math.round(s*.42)}px">${l}</div>`};
+ const d=document.createElement('div'); d.className='spl'; d.setAttribute('role','dialog'); d.setAttribute('aria-label',n.title);
+ d.innerHTML=`<div class="flood"></div><div class="body"><button class="x" aria-label="Close">${ic('x',20)}</button>
+  <div class="stage">${[200,150,104].map((r,i)=>`<div class="ring" data-o="${[.1,.18,.28][i]}" style="width:${r*2}px;height:${r*2}px"></div>`).join('')}
+   ${two?`<div style="position:relative;width:208px;height:112px"><div class="av1" style="position:absolute;left:0">${bigAv(n.from[0][0],112)}</div><div class="av2" style="position:absolute;right:0;top:-4px">${bigAv(n.from[1][0],112)}</div></div>`:`<div class="av1">${bigAv(n.from[0][0],136)}</div>`}
+   <div class="hand"><div class="jab">${ic('hand',36)}</div></div><div class="ticks"><i style="top:0;transform:rotate(-30deg)"></i><i style="top:18px"></i><i style="top:36px;transform:rotate(30deg)"></i></div></div>
+  <h2>${esc(n.title)}</h2><div class="line">${esc(n.line)}</div><div style="flex:1"></div>
+  <div class="btns"><button class="start">${ic('video',20)}${esc(n.start)}</button><button class="nb">${ic('hand',16)}<span>${two?'Nudge both back':'Nudge back'}</span></button></div></div>`;
+ phone.insertBefore(d,phone.querySelector('.hi')); splEl=d;
+ const q=x=>d.querySelector(x), stage=q('.stage'); const cy=stage.offsetTop+150;
+ const fl=q('.flood'); fl.style.top=(cy-1000)+'px';
+ A(fl,[{transform:'scale(0)'},{transform:'scale(1)'}],{duration:420,easing:OUT});
+ const slam=(el,delay,rot)=>A(el,[{transform:`scale(2.4) rotate(${rot}deg)`,opacity:0},{transform:`scale(2.0) rotate(${rot}deg)`,opacity:1,offset:.15},{transform:`scale(.92) rotate(${rot}deg)`,offset:.7},{transform:`scale(1) rotate(${rot}deg)`,opacity:1}],{duration:520,delay,easing:'ease-out'});
+ slam(q('.av1'),140,two?6:0); if(two) slam(q('.av2'),300,-6);
+ const shake=(delay)=>A(q('.body'),[{transform:'translateX(0)'},{transform:'translateX(8px)'},{transform:'translateX(-8px)'},{transform:'translateX(5px)'},{transform:'translateX(-5px)'},{transform:'translateX(2px)'},{transform:'translateX(0)'}],{duration:300,delay,fill:'none'});
+ shake(200); if(two) shake(360);
+ d.querySelectorAll('.ring').forEach((r,i)=>A(r,[{transform:'scale(.6)',opacity:0},{transform:'scale(1)',opacity:+r.dataset.o}],{duration:520,delay:200+i*90,easing:OUT}));
+ const hand=q('.hand'), jab=q('.jab'), ticks=q('.ticks'), av=q('.av1');
+ ticks.style.opacity=0;
+ A(hand,[{transform:'translate(140px,180px) rotate(20deg)',opacity:0},{transform:'translate(0,0) rotate(-28deg)',opacity:1}],{duration:520,delay:560,easing:SPRING});
+ const poke=(delay)=>{A(jab,[{transform:'none'},{transform:'translate(-14px,-14px)',offset:.35},{transform:'none'}],{duration:260,delay,easing:'ease-out',fill:'none'});
+  A(ticks,[{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'scale(1.1)',offset:.35},{opacity:0,transform:'scale(1)'}],{duration:300,delay,fill:'none'});
+  d.querySelectorAll('.av1,.av2').forEach(a=>A(a.firstElementChild,[{transform:'none'},{transform:'scale(1.06,.93)',offset:.35},{transform:'none'}],{duration:280,delay,easing:'ease-out',fill:'none'}));};
+ [1080,1320,1560].forEach(poke);
+ A(q('h2'),[{transform:'translateY(30px) scale(.85)',opacity:0},{transform:'none',opacity:1}],{duration:620,delay:700,easing:SPRING});
+ A(q('.line'),[{transform:'translateY(10px)',opacity:0},{transform:'none',opacity:.92}],{duration:300,delay:800,easing:OUT});
+ [q('.start'),q('.nb')].forEach((b,i)=>A(b,[{transform:'translateY(40px) scale(.8)',opacity:0},{transform:'none',opacity:1}],{duration:620,delay:900+i*80,easing:SPRING}));
+ A(q('.x'),[{transform:'scale(.6)',opacity:0},{transform:'none',opacity:.8}],{duration:420,delay:1400,easing:SPRING});
+ let idle=setInterval(()=>{ if(!document.body.contains(d)){clearInterval(idle);return;} poke(0); },4000);
+ const breathe=setTimeout(()=>d.querySelectorAll('.ring').forEach((r,i)=>r.animate([{transform:'scale(1)'},{transform:`scale(${1+0.04*(3-i)})`},{transform:'scale(1)'}],{duration:2800,iterations:Infinity,easing:'ease-in-out'})),1800);
+ const close=(msg)=>{clearInterval(idle); clearTimeout(breathe); A(d,[{opacity:1,transform:'none'},{opacity:0,transform:'scale(.96)'}],{duration:200,easing:'ease-in'}).finished.then(()=>{d.remove(); if(splEl===d) splEl=null; if(msg) toast(msg[0],msg[1]);});};
+ q('.x').onclick=()=>close();
+ q('.start').onclick=()=>close(['Opens the rep camera',n.start.replace('Start ','').replace('Add ','')+' ready to record']);
+ q('.nb').onclick=()=>{const b=q('.nb'); if(b.classList.contains('done')) return; b.classList.add('done'); b.innerHTML=`${ic('check',16)}<span>Nudged back</span>`;
+  A(b,[{transform:'scale(.9)'},{transform:'scale(1.05)',offset:.6},{transform:'none'}],{duration:420,easing:'ease-out'});
+  const f=document.createElement('div'); f.className='flyer'; f.innerHTML=ic('hand',18); const by=b.offsetTop+q('.btns').offsetTop; f.style.top=(by)+'px'; q('.body').appendChild(f);
+  A(f,[{transform:'translate(0,0) rotate(0) scale(.8)',opacity:0},{transform:`translate(30px,${(cy-by)/2}px) rotate(-15deg) scale(1.2)`,opacity:1,offset:.5},{transform:`translate(0,${cy-by}px) rotate(-30deg) scale(.7)`,opacity:0}],{duration:520,easing:'ease-in-out'}).finished.then(()=>{f.remove(); A(av,[{transform:av.style.transform||'none'},{transform:'translateY(-12px)'},{transform:'none'}],{duration:420,easing:SPRING,fill:'none'});});};
+}
+function nudgeBanner(){document.querySelector('.nban')?.remove(); const b=document.createElement('div'); b.className='nban';
+ b.innerHTML=`<div class="tr"><div style="position:relative">${av('G',44)}<div style="position:absolute;right:-4px;bottom:-4px;width:22px;height:22px;border-radius:50%;background:var(--orange);border:2px solid var(--ink);display:grid;place-items:center" class="wv">${ic('hand',12)}</div></div><div style="flex:1"><div style="display:flex;justify-content:space-between"><b>Gary nudged you</b><span style="font:12px Inter;color:var(--ink3)">now</span></div><small>12 push-ups left. Your move.</small></div></div>
+ <div class="bb"><button style="background:var(--orange);border:0">${ic('video',16)}Start push-ups</button><button class="bk" style="background:transparent;border:1px solid var(--ink2)">${ic('hand',16)}Nudge back</button></div><div class="gr"></div>`;
+ phone.insertBefore(b,phone.querySelector('.hi'));
+ A(b,[{transform:'translateY(-240px)'},{transform:'none'}],{duration:560,easing:SPRING});
+ const wv=b.querySelector('.wv'); [380,900].forEach(t=>A(wv,[{transform:'rotate(0)'},{transform:'rotate(22deg)'},{transform:'rotate(-22deg)'},{transform:'rotate(14deg)'},{transform:'rotate(0)'}],{duration:450,delay:t,fill:'none'}));
+ const hide=()=>{clearTimeout(t); A(b,[{transform:getComputedStyle(b).transform==='none'?'none':getComputedStyle(b).transform},{transform:'translateY(-260px)'}],{duration:240,easing:'ease-in'}).finished.then(()=>b.remove());};
+ let t=setTimeout(hide,5000);
+ b.querySelector('.bk').onclick=()=>{b.querySelector('.bb').outerHTML=`<div class="bb"><div style="flex:1;height:42px;border-radius:21px;background:var(--mint);color:var(--dMint);display:flex;gap:6px;align-items:center;justify-content:center;font:600 14px Inter">${ic('check',16)}Nudged Gary back</div></div>`; A(b.querySelector('.bb'),[{transform:'scale(.6)'},{transform:'none'}],{duration:420,easing:SPRING}); clearTimeout(t); t=setTimeout(hide,1200);};
+ b.querySelector('.bb button').onclick=()=>{hide(); toast('Opens the rep camera','Push-ups ready to record');};
+ let y0=null,dy=0; b.addEventListener('pointerdown',e=>{if(e.target.closest('button')) return; y0=e.clientY; b.setPointerCapture(e.pointerId); clearTimeout(t);});
+ b.addEventListener('pointermove',e=>{if(y0==null) return; dy=Math.min(0,(e.clientY-y0)/scale); b.getAnimations().forEach(a=>a.cancel()); b.style.transform=`translateY(${dy}px)`;});
+ b.addEventListener('pointerup',()=>{if(y0==null) return; y0=null; if(dy<-40) hide(); else {A(b,[{transform:`translateY(${dy}px)`},{transform:'none'}],{duration:420,easing:SPRING}); t=setTimeout(hide,3000);} dy=0;});
+}
+document.querySelectorAll('[data-nudge]').forEach(b=>b.onclick=()=>b.dataset.nudge==='banner'?nudgeBanner():nudgeSplash(b.dataset.nudge));
+
+/* ---------- boot ---------- */
+function boot(role,toInfo){[...phone.querySelectorAll('.screen,.ov,.toast')].forEach(e=>e.remove()); stack=[]; S=fresh(role); const c=chatScreen(); push(c,true); if(toInfo){c.querySelector('.hint')?.remove(); openInfo();}}
+const setRole=r=>{document.getElementById('r-admin').setAttribute('aria-pressed',r==='admin'); document.getElementById('r-member').setAttribute('aria-pressed',r==='member'); boot(r,true);};
+document.getElementById('r-admin').onclick=()=>setRole('admin');
+document.getElementById('r-member').onclick=()=>setRole('member');
+document.getElementById('reset').onclick=()=>boot(S.role,false);
+document.getElementById('replay').onclick=()=>boot(S.role,true);
+if(OS_RM){const n=document.getElementById('rmnote'); n.style.display='block'; n.textContent='Your device has reduced motion on. The preview plays the animations anyway; the app will skip them for people with that setting.';}
+boot('admin',false);
+}
+</script>
+<script src="embed.js"></script>
+</body>
+</html>

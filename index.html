@@ -1,235 +1,825 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Summit Kabir · UI/UX Design</title>
-  <meta name="description" content="UI/UX design portfolio for Summit Kabir: LockedIn onboarding, the Orby behaviour system, motion and design systems." />
-  <link rel="icon" href="data:," />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Summit · UI/UX portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Poppins:wght@400;500;600&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a designer's case-study book, calm and exact.
+   IDEA: a product teardown laid out like a printed spec book; every phone is the real one.
+   PICTURE: real Figma frames, the real Orby (Rive) and the original motion prototypes, running.
+   COLOUR and TYPE: warm paper, ink, LockedIn orange; Instrument Serif titles, Geist text.
+   LAYOUT: one vertical column; each study = title, problem/decision/trade-off, then a reel of phones.
+   Motion plays even with Reduce Motion on, by the owner's request. */
+:root{--paper:#F9F8F5;--card:#FFFFFF;--ink:#1A1916;--ink2:#5F5B53;--line:#E6E2D9;--or:#F97316;--or2:#C2410C;--night:#0E0F13;--ease:cubic-bezier(.16,1,.3,1)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:76px}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 Geist,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:'Instrument Serif',serif;font-weight:400;margin:0;text-wrap:balance}
+p{margin:0}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(18px,4vw,48px)}
+.rv{opacity:0;transform:translateY(26px);transition:opacity .9s var(--ease),transform 1s var(--ease);transition-delay:var(--d,0s)}
+.rv.in{opacity:1;transform:none}
+/* immersion layer */
+.prog{position:fixed;left:0;top:0;height:3px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,#FFB21E,var(--or));z-index:60;box-shadow:0 0 12px rgba(249,115,22,.6)}
+.glow{position:fixed;left:0;top:0;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;pointer-events:none;z-index:0;background:radial-gradient(circle,rgba(249,115,22,.13),transparent 62%);will-change:transform}
+@media(pointer:coarse){.glow{display:none}}
+.wd{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.06em;margin-bottom:-.06em}
+.wd>span{display:inline-block;transform:translateY(105%);transition:transform .9s var(--ease);transition-delay:calc(var(--i)*55ms)}
+.in .wd>span,.wd.in>span{transform:none}
+.it{transition:opacity .9s var(--ease),transform 1s cubic-bezier(.34,1.56,.64,1)!important}
+.it.rv{transform:translateY(30px) scale(.9)}
+.it.rv.in{transform:none}
+.tilt{transition:transform .5s var(--ease);transform-style:preserve-3d;will-change:transform}
+.spark{position:fixed;width:8px;height:8px;border-radius:2px;background:#FFC800;pointer-events:none;z-index:90;box-shadow:0 0 8px #FFB020;animation:sp .75s cubic-bezier(.15,.8,.3,1) forwards}
+.spark.d{border-radius:50%;width:6px;height:6px;background:var(--or)}
+@keyframes sp{0%{opacity:1;transform:translate(0,0) rotate(45deg) scale(1)}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(45deg) scale(.3)}}
+.ticker{overflow:hidden;border-block:1px solid var(--line);background:var(--card);padding:16px 0;white-space:nowrap}
+.ticker .run{display:inline-flex;gap:46px;animation:tick 38s linear infinite;padding-left:46px}
+.ticker span{font:500 15px Poppins;color:var(--ink2);display:inline-flex;align-items:center;gap:12px}
+.ticker b{font:400 30px/1 'Instrument Serif';color:var(--ink)}
+.ticker i{width:7px;height:7px;border-radius:50%;background:var(--or)}
+@keyframes tick{to{transform:translateX(-50%)}}
+.ticker:hover .run{animation-play-state:paused}
+/* explored streak */
+.xp{display:flex;align-items:center;gap:6px;font:700 15px Poppins;color:#9AA0A6;padding:6px 12px 6px 8px;border-radius:99px;background:#fff;border:1px solid var(--line);position:relative;flex:none;transition:color .4s,border-color .4s}
+.xp svg{width:22px;height:24px;overflow:visible;transition:filter .4s}
+.xp .fb{fill:#C9CDD2;transition:fill .5s}.xp .fd{fill:#E4E6E9;transition:fill .5s}
+.xp.lit{color:var(--or2);border-color:#FED7AA}.xp.lit .fb{fill:#FF9500}.xp.lit .fd{fill:#FFC800}.xp.lit svg{filter:drop-shadow(0 0 6px rgba(255,170,0,.6))}
+.xp.pop svg{animation:fpop .7s cubic-bezier(.3,1.6,.5,1)}
+@keyframes fpop{30%{transform:scale(1.45) rotate(-8deg)}100%{transform:none}}
+.xp small{font:500 12px Poppins;color:var(--ink2)}
+.sn{display:inline-grid;overflow:hidden;vertical-align:bottom;height:1.2em}
+.sn>b{grid-area:1/1;font:inherit;transition:transform .55s cubic-bezier(.2,1.3,.4,1),opacity .4s}
+.plus{position:fixed;z-index:91;font:700 13px Poppins;color:var(--or2);pointer-events:none;animation:plus 1.1s var(--ease) forwards}
+@keyframes plus{0%{opacity:0;transform:translateY(6px)}20%{opacity:1}100%{opacity:0;transform:translateY(-34px)}}
+/* travelling Orby */
+.trav{position:fixed;left:0;top:0;width:260px;height:260px;z-index:70;transform-origin:50% 50%;will-change:transform;pointer-events:none;opacity:0;transition:opacity .6s}
+.trav.ready{opacity:1}
+.trav .tv{position:relative}
+.dz{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .35s;z-index:2}
+.trav.dizzy .dz{opacity:1}
+.dzeyes{position:absolute;inset:0;width:100%;height:100%}
+.dzeyes .sp{transform-box:fill-box;transform-origin:center;animation:spin .9s linear infinite}
+.dzeyes .sp.r{animation-direction:reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.orbit{position:absolute;left:50%;top:22%;width:0;height:0;transform:scaleY(.34)}
+.orbit .st{position:absolute;left:-11px;top:-11px;width:22px;height:22px;font:700 22px/22px Poppins;text-align:center;color:#FFC800;font-style:normal;text-shadow:0 0 6px rgba(255,176,32,.9);animation:orb 1.2s linear infinite}
+.orbit .st:nth-child(even){color:#FFE38A;font-size:18px}
+@keyframes orb{from{transform:rotate(0deg) translateX(62px) rotate(0deg) scaleY(2.9)}to{transform:rotate(360deg) translateX(62px) rotate(-360deg) scaleY(2.9)}}
+.trav .tv{width:100%;height:100%}
+.trav canvas,.trav img{width:100%;height:100%;display:block}
+.trav.land .tv{animation:land .55s cubic-bezier(.3,1.6,.5,1)}
+@keyframes land{0%{transform:scale(1.18,.78)}45%{transform:scale(.92,1.1)}100%{transform:none}}
+.bub{position:fixed;left:0;top:0;z-index:71;max-width:290px;background:var(--ink);color:#fff;font:500 15px/1.4 Poppins;padding:12px 16px;box-shadow:0 14px 30px -12px rgba(0,0,0,.45);border-radius:18px 18px 4px 18px;pointer-events:none;opacity:0;transition:opacity .3s;white-space:normal}
+.bub.on{opacity:1}
+.bub b{color:#FDBA74;font-weight:600}
+.bub .tx{display:inline}
+.solo .spot.inl{width:clamp(110px,13vw,170px)}
+.solo .aside{min-height:240px}
+.bub.r{border-radius:18px 18px 18px 4px}
+.spot{flex:none;width:clamp(64px,7vw,96px);aspect-ratio:1;pointer-events:none}
+.spot.sm{width:56px}
+.lives .spot{align-self:center}
+.spot.inl{margin-bottom:8px}
+.ba-mid{display:flex;flex-direction:column;align-items:center;gap:6px}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:56px}
+.hrow h3{margin-top:0!important}
+.perch.spot{width:clamp(72px,8.4vw,120px)}
+.perch{position:absolute;right:clamp(18px,4vw,48px);top:-10px;width:clamp(72px,8.4vw,120px);aspect-ratio:1;pointer-events:none}
+.cs .wrap,.contact .wrap{position:relative}
+.cs h2{max-width:min(860px,calc(100% - 150px))}
+@media(max-width:760px){.perch,.perch.spot{top:-50px;width:60px}.cs h2{max-width:none}.bub{max-width:170px;font-size:12.5px}}
+.btn,.chips button,.ctl button,.arrows button{position:relative}
+.ph{transition:box-shadow .5s var(--ease)}
+.it:hover .ph{box-shadow:0 0 0 7px #17181c,0 0 0 8px #2b2d33,0 40px 70px -20px rgba(249,115,22,.45)}
+</style>
 </head>
 <body>
 
-  <header class="nav">
-    <a class="brand" href="#top">Summit<span>.</span></a>
-    <nav class="nav-links" aria-label="Primary">
-      <a href="#work">Work</a>
-      <a href="#services">Services</a>
-      <a href="#about">About</a>
-      <a href="orby.html">How Orby thinks</a>
-    </nav>
-    <a class="btn btn-small" href="#contact">Contact</a>
-  </header>
+<style>
+.top{position:sticky;top:0;z-index:40;background:rgba(249,248,245,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid transparent;transition:border-color .4s}
+.top.sc{border-color:var(--line)}
+.top .wrap{display:flex;align-items:center;gap:20px;height:64px}
+.brand{font:600 15px Poppins;text-decoration:none;white-space:nowrap}
+.brand i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--or);margin-right:8px;vertical-align:1px}
+.nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav a{font:500 13.5px Poppins;text-decoration:none;color:var(--ink2);padding:8px 12px;border-radius:99px;white-space:nowrap;transition:background .3s,color .3s}
+.nav a:hover{color:var(--ink)}
+.nav a.on{background:var(--ink);color:#fff}
+@media(max-width:760px){.nav a:not(.k){display:none}}
+</style>
+<div class="prog" id="prog"></div><div class="glow" id="glow"></div>
+<header class="top" id="top"><div class="wrap">
+  <a class="brand" href="#hero" data-to="hero"><i></i>Summit Kabir</a>
+</div></header>
 
-  <main id="top">
+<style>
+.hero{padding:clamp(40px,6vw,88px) 0 clamp(48px,6vw,96px)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center}
+.hero h1{font-size:clamp(44px,5.3vw,78px);line-height:1;letter-spacing:-.015em}
+.hero h1 em{font-style:italic;color:var(--or2)}
+.role{font:600 12.5px Poppins;letter-spacing:.04em;color:var(--ink2);margin-top:26px}
+.intro{font-size:17px;color:var(--ink2);max-width:520px;margin-top:12px}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 22px;border-radius:99px;font:600 14.5px Poppins;text-decoration:none;cursor:pointer;border:1px solid var(--ink);background:transparent;color:var(--ink);transition:transform .35s var(--ease),background .3s,color .3s}
+.btn:hover{transform:translateY(-2px)}
+.btn.p{background:var(--or);border-color:var(--or);color:#fff;box-shadow:0 12px 30px -10px rgba(249,115,22,.6)}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:clamp(28px,4.5vw,72px);padding:12px 14px 0}
+.stage .ph{width:clamp(170px,16vw,228px);transform:rotate(3deg)}
+@media(max-width:520px){.stage .ph{width:42vw;transform:none}.hero-orb{width:38vw!important}}
+.orbcol{display:flex;flex-direction:column;align-items:center;gap:14px}
+.hero-orb{width:clamp(170px,17vw,260px);aspect-ratio:1;animation:float 6s ease-in-out infinite}
+.hero-orb canvas,.hero-orb img{width:100%;height:100%;display:block}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.src{font:500 12px Poppins;color:var(--ink2);text-align:center;max-width:220px}
+@media(max-width:860px){.hero .wrap{grid-template-columns:1fr}}
+</style>
+<section class="hero" id="hero"><div class="wrap">
+  <div>
+    <h1 class="rv">Hi, I'm Summit.<br><em>I design products people keep using.</em></h1>
+    <p class="intro rv" style="--d:.14s">LockedIn is an accountability app. Its AI guide, Orby, helps you train and cut phone time.</p>
+    <p class="rv" style="--d:.18s;font-style:italic;margin-top:10px;font-size:13px;color:var(--ink2);opacity:.85">Everything on this page is the real app: frames straight from Figma and the motion prototypes I built.</p>
+    <div class="cta rv" style="--d:.2s"><a class="btn p" href="#onboarding" data-to="onboarding">See the work ↓</a><a class="btn" href="#contact" data-to="contact">Contact</a></div>
+  </div>
+  <div class="stage rv" style="--d:.1s">
+    <div class="orbcol"><div class="hero-orb" id="perch-hero"></div></div>
+    <figure class="ph"><img src="img/ss-18-d03-home-all-goals-done.webp" alt="LockedIn Home with all goals done" width="786" height="1704"></figure>
+  </div>
+</div></section>
 
-    <!-- HERO -->
-    <section class="hero">
-      <div class="hero-text">
-        <p class="script-accent">Hy! I am Summit</p>
-        <p class="eyebrow">UI/UX designer · Mechatronics engineering</p>
-        <h1>Designing products that help people <span class="accent">stick to what they said they would do.</span></h1>
-        <p class="lead">I design onboarding, motion and behaviour systems for LockedIn, an app that makes you earn screen time through exercise. I work from the research and the logic all the way to the screen, and I build the prototypes myself.</p>
-        <div class="hero-actions">
-          <a class="btn" href="#work">See the work</a>
-          <a class="btn btn-ghost" href="orby.html">How Orby thinks</a>
-        </div>
-        <dl class="stats">
-          <div><dt>Figma pages</dt><dd>7</dd></div>
-          <div><dt>Screens and frames</dt><dd>120+</dd></div>
-          <div><dt>Animated guide</dt><dd>Orby</dd></div>
-        </dl>
-      </div>
+<div class="ticker" aria-hidden="true"><div class="run" id="run"></div></div>
+<style>
+.cs{padding:clamp(64px,8vw,120px) 0;border-top:1px solid var(--line)}
+.cs.dk{background:var(--night);color:#F2F0EB;border-top:0}
+.kick{font:600 13px Poppins;color:var(--or2)}
+.dk .kick{color:var(--or)}
+.cs h2{font-size:clamp(38px,4.6vw,60px);line-height:1.02;margin-top:10px;max-width:860px}
+.lede{font-size:18px;color:var(--ink2);max-width:700px;margin-top:16px}
+.dk .lede{color:#A9A6A0}
+.pdt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:36px;border-top:1px solid var(--line)}
+.dk .pdt{border-color:#272a31}
+.pdt div{padding:18px 24px 0 0}
+.pdt div+div{padding-left:24px;border-left:1px solid var(--line)}
+.dk .pdt div+div{border-color:#272a31}
+.pdt b{display:block;font:600 13px Poppins;margin-bottom:6px}
+.pdt p{font-size:15px;color:var(--ink2)}
+.dk .pdt p{color:#A9A6A0}
+@media(max-width:760px){.pdt{grid-template-columns:1fr}.pdt div+div{padding-left:0;border-left:0;border-top:1px solid var(--line)}}
 
-      <div class="hero-visual">
-        <svg class="hero-path" viewBox="0 0 320 240" aria-hidden="true">
-          <path d="M10 210 C 60 160, 40 90, 120 100 S 210 30, 290 40" />
-          <path d="M22 196 l-12 2 M22 196 l4 -11" />
-        </svg>
-        <figure class="hero-orby" aria-label="Animated Orby character">
-          <div class="orby-ring">
-            <div class="orby-stage">
-              <canvas id="orby" width="500" height="500" aria-label="Orby animation"></canvas>
-              <img id="orby-fallback" src="assets/orby/orby-idle.png" alt="Orby, the in-app guide" hidden />
-            </div>
-          </div>
-          <div class="float-card" aria-hidden="true">
-            <span class="dot"></span>
-            <span>Animated in Rive</span>
-          </div>
-          <figcaption>Orby, the in-app guide. Tap a mood to see its state.</figcaption>
-          <div class="mood-chips" role="group" aria-label="Orby mood">
-            <button data-mood="0" class="chip is-on">Idle</button>
-            <button data-mood="2" class="chip">Listening</button>
-            <button data-mood="5" class="chip">Thinking</button>
-            <button data-mood="6" class="chip">Celebrating</button>
-            <button data-mood="7" class="chip">Concerned</button>
-            <button data-mood="11" class="chip">Focused</button>
-            <button data-mood="14" class="chip">Proud</button>
-            <button data-mood="15" class="chip">Sad</button>
-          </div>
-        </figure>
-      </div>
-    </section>
+/* phones */
+.ph{margin:0;border-radius:13.2%/6.1%;overflow:hidden;background:#fff;box-shadow:0 0 0 7px #17181c,0 0 0 8px #2b2d33,0 30px 60px -22px rgba(20,18,14,.45)}
+.ph img,.ph video{display:block;width:100%;height:auto;opacity:0;transition:opacity .7s var(--ease)}
+.ph img.ok,.ph video.ok{opacity:1}
 
-    <!-- SERVICES -->
-    <section id="services" class="section">
-      <header class="section-head">
-        <h2>What I do</h2>
-        <p>From the first research question to the prototype on a phone.</p>
-      </header>
-      <div class="cards">
-        <article class="card">
-          <span class="icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="3"/><path d="M10 18.5h4"/></svg>
-          </span>
-          <h3>Product design</h3>
-          <p>Mobile flows, onboarding and the screens that decide whether someone keeps using an app.</p>
-        </article>
-        <article class="card">
-          <span class="icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M3 12c3-6 6-6 9 0s6 6 9 0"/></svg>
-          </span>
-          <h3>Motion and interaction</h3>
-          <p>Spring physics, gestures and character animation, specified so engineers can build them exactly.</p>
-        </article>
-        <article class="card">
-          <span class="icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
-          </span>
-          <h3>Design systems</h3>
-          <p>Components, tokens and variants organised so a product team can scale without drifting.</p>
-        </article>
-        <article class="card">
-          <span class="icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>
-          </span>
-          <h3>Behaviour design</h3>
-          <p>Rules for when a product should speak, how often, and when it should stay quiet.</p>
-        </article>
-        <article class="card">
-          <span class="icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/></svg>
-          </span>
-          <h3>Research to requirements</h3>
-          <p>Turning published research and product questions into decisions a team can act on.</p>
-        </article>
-        <article class="card">
-          <span class="icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M5 12l4 4L19 6"/></svg>
-          </span>
-          <h3>Prototyping and handoff</h3>
-          <p>Clickable prototypes and developer-ready specs, with the motion included.</p>
-        </article>
-      </div>
-    </section>
+/* reel */
+.reel-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:48px}
+.reel-h h3{font-size:26px}
+.arrows{display:flex;gap:8px}
+.arrows button{width:44px;height:44px;border-radius:50%;border:1px solid var(--ink);background:transparent;color:inherit;font:500 18px Poppins;cursor:pointer;transition:background .3s,color .3s,opacity .3s}
+.dk .arrows button{border-color:#555}
+.arrows button:hover{background:var(--ink);color:#fff}
+.dk .arrows button:hover{background:#fff;color:#111}
+.arrows button:disabled{opacity:.25;pointer-events:none}
+.reel{display:flex;gap:clamp(22px,2.6vw,36px);overflow-x:auto;scroll-snap-type:x mandatory;padding:26px 10px 30px;margin:0 -10px;scrollbar-width:none;overscroll-behavior-x:contain}
+.reel::-webkit-scrollbar{display:none}
+@property --fl{syntax:'<length>';inherits:false;initial-value:0px}
+@property --fr{syntax:'<length>';inherits:false;initial-value:0px}
+.reel{--fl:0px;--fr:140px;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var(--fl),#000 calc(100% - var(--fr)),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 var(--fl),#000 calc(100% - var(--fr)),transparent 100%);transition:--fl .45s var(--ease),--fr .45s var(--ease)}
+.reel.fl{--fl:140px}.reel.nofr{--fr:0px}
+@media(max-width:600px){.reel{--fr:70px}.reel.fl{--fl:70px}}
+.it{flex:none;width:clamp(178px,19vw,232px);scroll-snap-align:start}
+.it figcaption,.lv figcaption{font:500 13.5px Poppins;margin-top:18px;display:flex;gap:8px;align-items:baseline}
+.it figcaption span,.lv figcaption span{color:var(--ink2);font-weight:400}
+.dk .it figcaption span,.dk .lv figcaption span{color:#9a978f}
+.tag{flex:none;font:600 10.5px Poppins;letter-spacing:.02em;padding:2px 8px;border-radius:99px;background:#EEEBE4;color:var(--ink2)}
+.tag.live{background:#FFEDD5;color:var(--or2)}
+.dk .tag{background:#20232a;color:#bdbab3}.dk .tag.live{background:#3a2210;color:#FDBA74}
 
-    <!-- WORK -->
-    <section id="work" class="section">
-      <header class="section-head split">
-        <div>
-          <h2>Selected work</h2>
-          <p>Filter by discipline.</p>
-        </div>
-        <div class="filters" role="group" aria-label="Filter projects">
-          <button class="filter is-on" data-filter="all">All</button>
-          <button class="filter" data-filter="product">Product</button>
-          <button class="filter" data-filter="motion">Motion</button>
-          <button class="filter" data-filter="systems">Systems</button>
-        </div>
-      </header>
-      <div class="grid">
-        <article class="project" data-cat="product">
-          <div class="thumb"><img src="assets/screens/figma-home.jpg" alt="LockedIn home screen, daily goals" loading="lazy" /></div>
-          <div class="project-meta">
-            <span class="arrow" aria-hidden="true">→</span>
-            <div><h3>LockedIn onboarding</h3><span>Product · Figma · Case study in progress</span></div>
-          </div>
-        </article>
-        <a class="project" data-cat="motion" href="orby.html">
-          <div class="thumb"><img src="assets/screens/plan-reveal.png" alt="LockedIn plan reveal screen" loading="lazy" /></div>
-          <div class="project-meta">
-            <span class="arrow" aria-hidden="true">→</span>
-            <div><h3>Orby, the animated guide</h3><span>Motion · Rive · Logic</span></div>
-          </div>
-        </a>
-        <article class="project" data-cat="product">
-          <div class="thumb"><img src="assets/screens/rep-pushups.jpg" alt="Push-up rep counter screen" loading="lazy" /></div>
-          <div class="project-meta">
-            <span class="arrow" aria-hidden="true">→</span>
-            <div><h3>Rep counter and camera</h3><span>Product · Motion · Case study in progress</span></div>
-          </div>
-        </article>
-        <article class="project" data-cat="systems">
-          <div class="thumb"><img src="assets/screens/home-goals-done.png" alt="Home screen with all daily goals done" loading="lazy" /></div>
-          <div class="project-meta">
-            <span class="arrow" aria-hidden="true">→</span>
-            <div><h3>Home and daily goals</h3><span>Systems · Figma · Case study in progress</span></div>
-          </div>
-        </article>
-        <article class="project" data-cat="motion">
-          <div class="thumb"><img src="assets/screens/home-locked.png" alt="Home screen with apps locked" loading="lazy" /></div>
-          <div class="project-meta">
-            <span class="arrow" aria-hidden="true">→</span>
-            <div><h3>Locked apps and screen time</h3><span>Motion · Product · Case study in progress</span></div>
-          </div>
-        </article>
-        <article class="project" data-cat="systems">
-          <div class="thumb"><img src="assets/screens/rep-squats.jpg" alt="Squat rep counter screen" loading="lazy" /></div>
-          <div class="project-meta">
-            <span class="arrow" aria-hidden="true">→</span>
-            <div><h3>Rep HUD system</h3><span>Systems · Motion · Case study in progress</span></div>
-          </div>
-        </article>
-      </div>
-      <div class="explore">
-        <a class="pill" href="https://github.com/summitkabir6/design-portfolio">Explore the source on GitHub</a>
-      </div>
-    </section>
+/* live prototypes */
+.lives{display:flex;flex-wrap:wrap;gap:clamp(28px,4vw,56px);margin-top:44px;align-items:flex-start}
+.lv{margin:0;width:clamp(260px,26vw,320px)}
+.lv .fr{position:relative;width:100%;aspect-ratio:300/650;border-radius:24px}
+.lv iframe{color-scheme:light;background:transparent}
+.lv iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .8s var(--ease)}
+.lv iframe.ok{opacity:1}
+.lv .ld{position:absolute;inset:0;display:grid;place-items:center;font:500 12.5px Poppins;color:var(--ink2);transition:opacity .4s}
+.lv .ld.gone{opacity:0;pointer-events:none}
+.lv.wide{width:min(100%,640px)}
+.solo{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(28px,5vw,80px);align-items:center;margin-top:44px}
+.solo .lv{margin:0}
+.aside h3{font-size:30px}
+.aside ol{margin:14px 0 0;padding:0;list-style:none;counter-reset:a}
+.aside li{counter-increment:a;padding:12px 0 12px 40px;border-top:1px solid var(--line);font-size:15px;color:var(--ink2);position:relative}
+.aside li::before{content:counter(a);position:absolute;left:0;top:12px;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;font:600 12px/26px Poppins;text-align:center}
+.aside li b{color:var(--ink);font-weight:600}
+@media(max-width:860px){.solo{grid-template-columns:1fr}}
+.lv.wide .fr{aspect-ratio:640/220}
+.hint{font-size:13.5px;color:var(--ink2);margin-top:6px}
+.dk .hint{color:#9a978f}
+.ctl{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.ctl button{min-height:36px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 13px Poppins;cursor:pointer;transition:border-color .25s,background .25s,color .25s,transform .3s var(--ease)}
+.ctl button:hover{border-color:var(--ink);transform:translateY(-1px)}
+.ctl button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.dk .ctl button{background:#17191e;border-color:#2c2f36;color:#e8e6e1}
+.dk .ctl button:hover{border-color:#888}
+.dk .ctl button.on{background:#fff;color:#111;border-color:#fff}
+</style>
 
-    <!-- ABOUT -->
-    <section id="about" class="section about">
-      <div class="about-text">
-        <h2>About</h2>
-        <p>I'm a third-year Mechatronics Engineering student at Ontario Tech University. I build products end to end: I research the behaviour, write the rules, design the screens, and prototype the motion.</p>
-        <p>My background is in operations and engineering, so I think about how a product runs as well as how it looks. Design decisions here come with the logic behind them and the trade-offs that were made.</p>
-        <ul class="tags" aria-label="Tools">
-          <li>Figma</li><li>Rive</li><li>React Native</li><li>Motion design</li><li>Design systems</li><li>Research synthesis</li><li>Prototyping</li><li>Python</li>
-        </ul>
-      </div>
-      <div class="about-figure">
-        <img src="assets/screens/rep-squats.jpg" alt="Squat rep counter screen from LockedIn" loading="lazy" />
-      </div>
-    </section>
+<!-- ONBOARDING -->
+<section class="cs" id="onboarding"><div class="wrap">
+  <div class="perch" aria-hidden="true"></div>
+  <p class="kick rv">Case study · Onboarding</p>
+  <h2 class="rv" style="--d:.05s">Onboarding is a conversation</h2>
+  <p class="lede rv" style="--d:.1s">Setup is a chat. Tap to answer.</p>
+  <div class="pdt rv" style="--d:.15s">
+    <div><b>Problem</b><p>14 slides before any value.</p></div>
+    <div><b>Decision</b><p>One chat. Permissions in context. Login last.</p></div>
+    <div><b>Trade-off</b><p>No free text.</p></div>
+  </div>
+  <div class="reel-h rv"><h3>The flow, frame by frame</h3><div class="arrows"><button data-dir="-1" aria-label="Previous">←</button><button data-dir="1" aria-label="Next">→</button></div></div>
+  <div class="reel" data-list="ob-splash:Splash,ob-hello:Hello,ob-name:Your name,ob-intro:Orby chat begins,ob-discipline:Why discipline,ob-pushup:Push-up check,ob-goals:Goals locked in,ob-applock:App lock permission,ob-locked:Apps locked,ob-outro:Outro"></div>
+</div></section>
 
-    <!-- CONTACT -->
-    <section id="contact" class="section contact">
-      <div class="contact-head">
-        <p class="script-accent">Got a project in mind?</p>
-        <h2>Let's talk</h2>
-      </div>
-      <div class="contact-line" aria-hidden="true">
-        <a class="cta-circle" href="mailto:summitkabir6@gmail.com">Email me</a>
-      </div>
-      <div class="contact-details">
-        <div><span class="label">Email</span><a href="mailto:summitkabir6@gmail.com">summitkabir6@gmail.com</a></div>
-        <div><span class="label">Availability</span><span>Winter 2027 design internships and co-op roles</span></div>
-      </div>
-    </section>
+<style>
+.orbylab{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(28px,4vw,64px);margin-top:44px;align-items:start}
+.lab{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:clamp(20px,3vw,36px)}
+.lab-top{display:flex;gap:clamp(18px,3vw,36px);align-items:center;flex-wrap:wrap}
+.lab-orb{width:clamp(170px,18vw,240px);aspect-ratio:1;flex:none;position:relative}
+.lab-orb::before{content:'';position:absolute;inset:14%;border-radius:50%;border:2px dashed #E0DBD1;transition:opacity .5s,transform .6s cubic-bezier(.3,1.5,.5,1)}
+.lab-orb.filled::before{opacity:0;transform:scale(1.25)}
+.lab h3{font-size:30px}
+.lab .mood{font:600 15px Poppins;color:var(--or2);margin-top:6px;min-height:24px}
+.lab .lbl{font:600 12.5px Poppins;color:var(--ink2);margin-top:22px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips button{min-height:36px;padding:0 13px;border-radius:99px;border:1px solid var(--line);background:#fff;font:500 13px Poppins;cursor:pointer;color:var(--ink);transition:all .25s var(--ease)}
+.chips button:hover{border-color:var(--ink)}
+.chips button.on{background:var(--or);border-color:var(--or);color:#fff}
+@media(max-width:1000px){.orbylab{grid-template-columns:1fr}}
+</style>
 
-  </main>
-
-  <footer class="footer">
-    <div class="footer-name" aria-hidden="true">Summit Kabir.</div>
-    <div class="footer-meta">
-      <span>Designed and built by hand. Orby animation via Rive.</span>
-      <a href="orby.html">How Orby thinks</a>
+<!-- ORBY -->
+<section class="cs" id="orby"><div class="wrap">
+  <div class="perch" aria-hidden="true"></div>
+  <p class="kick rv">Case study · Orby</p>
+  <h2 class="rv" style="--d:.05s">A partner, not a mascot</h2>
+  <p class="lede rv" style="--d:.1s">His face says how you're doing.</p>
+  <div class="pdt rv" style="--d:.15s">
+    <div><b>Problem</b><p>Apps that nag get ignored.</p></div>
+    <div><b>Decision</b><p>16 moods. One popup per open, max.</p></div>
+    <div><b>Trade-off</b><p>Some messages wait.</p></div>
+  </div>
+  <div class="orbylab">
+    <div class="lab rv">
+      <div class="lab-top">
+        <div class="lab-orb" id="labSlot" aria-label="Orby's spot"></div>
+        <div><h3>Try Orby</h3><p class="mood" id="moodName">Idle</p><p class="hint">The production Rive file.</p></div>
+      </div>
+      <p class="lbl">Mood</p><div class="chips" id="moods"></div>
+      <p class="lbl">Evolution (milestone days)</p><div class="chips" id="stages"></div>
+      <p class="lbl">State</p><div class="chips"><button id="litBtn">Goals done glow</button><button id="lvlBtn">Play level-up</button></div>
     </div>
-  </footer>
+    <figure class="lv rv" style="--d:.1s"><div class="fr"><iframe data-src="protos/motion.html#po" title="Orby popups prototype"></iframe><div class="ld">Loading prototype…</div></div>
+      <figcaption><span class="tag live">Live prototype</span>Orby popups</figcaption>
+      <p class="hint">Tap the phone.</p>
+      <div class="ctl" data-for="0"><button class="on" data-click='[data-po="day1"]'>Day 1 step</button><button data-click='[data-po="d10"]'>Day 10 check</button><button data-click='[data-po="recap"]'>Nightly recap</button><button data-click='[data-po="notif"]'>Notifications</button></div>
+    </figure>
+  </div>
+  <div class="reel-h rv"><h3>Orby moments from Figma</h3><div class="arrows"><button data-dir="-1" aria-label="Previous">←</button><button data-dir="1" aria-label="Next">→</button></div></div>
+  <div class="reel" data-list="po-day1:Day 1 · first flame,po-time:Pick tomorrow's time,po-d7:Day 7 · week one,po-ready10:Ready for 10?,po-d10:Day 10 · kept it up,po-dial:Day 10 · dial back,po-d14:Day 14 · two weeks,po-recap:Nightly recap"></div>
+</div></section>
 
-  <script type="module" src="script.js"></script>
+<!-- HOME -->
+<section class="cs" id="home"><div class="wrap">
+  <div class="perch" aria-hidden="true"></div>
+  <p class="kick rv">Case study · Home and streak</p>
+  <h2 class="rv" style="--d:.05s">Finish, then celebrate</h2>
+  <p class="lede rv" style="--d:.1s">Finish your goals. Light the streak yourself.</p>
+  <div class="pdt rv" style="--d:.15s">
+    <div><b>Problem</b><p>A silent midnight streak means nothing.</p></div>
+    <div><b>Decision</b><p>Swipe up to ignite. A ritual, not a gate.</p></div>
+    <div><b>Trade-off</b><p>One extra gesture. Skip exists.</p></div>
+  </div>
+  <div class="lives">
+    <figure class="lv rv"><div class="fr"><iframe data-src="protos/motion.html#ig" title="Ignite prototype"></iframe><div class="ld">Loading prototype…</div></div>
+      <figcaption><span class="tag live">Live prototype</span>Ignite the streak</figcaption>
+      <p class="hint">Drag up.</p>
+      <div class="ctl"><button class="on" data-click='[data-ig="normal"]'>Normal day</button><button data-click='[data-ig="revive"]'>Revive day</button><button data-click="#igReset">Reset</button></div>
+    </figure>
+    <figure class="lv rv" style="--d:.08s"><div class="fr"><iframe data-src="protos/goals.html" title="Goals complete prototype"></iframe><div class="ld">Loading prototype…</div></div>
+      <figcaption><span class="tag live">Live prototype</span>All goals complete</figcaption>
+      
+      <div class="ctl"><button data-replay="1">Replay</button></div>
+    </figure>
+    <figure class="lv rv" style="--d:.16s"><div class="fr"><iframe data-src="protos/motion.html#ho" title="Home lit state prototype"></iframe><div class="ld">Loading prototype…</div></div>
+      <figcaption><span class="tag live">Live prototype</span>Home, lit state</figcaption>
+      
+      <div class="ctl"><button data-click="#hoGo">Finish last goal</button><button data-click="#hoMid">Past midnight</button><button data-click="#hoReset">Reset</button></div>
+    </figure>
+  </div>
+  <div class="lives">
+    <figure class="lv wide rv"><div class="fr"><iframe data-src="protos/flame.html" title="Streak flame states"></iframe><div class="ld">Loading prototype…</div></div>
+      <figcaption><span class="tag live">Live prototype</span>The streak flame in its four states</figcaption>
+    </figure>
+  </div>
+  <div class="reel-h rv"><h3>Home frames from Figma</h3><div class="arrows"><button data-dir="-1" aria-label="Previous">←</button><button data-dir="1" aria-label="Next">→</button></div></div>
+  <div class="reel" data-list="ss-16-d01-home-day-1:Day 1,ss-17-d02-home-mid-day:Mid-day,ss-18-d03-home-all-goals-done:All goals done,ss-14-a04-home-0-min-locked:0 min · apps locked,ss-15-a06-home-earned-20-min:Earned 20 min,ig-1:Ignite · idle,ig-2:Ignite · swiping,ig-3:Ignite · lit"></div>
+</div></section>
+
+<style>
+.vid{margin-top:44px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.vid .film{border-radius:22px;overflow:hidden;background:#111;box-shadow:0 30px 60px -24px rgba(0,0,0,.5)}
+.vid .film video{display:block;width:100%;height:auto}
+.vid h3{font-size:30px}
+.vid ul{margin:14px 0 0;padding:0;list-style:none}
+.vid li{padding:12px 0;border-top:1px solid var(--line);font-size:15px;color:var(--ink2)}
+.vid li b{color:var(--ink);font-weight:600}
+@media(max-width:860px){.vid{grid-template-columns:1fr}}
+</style>
+
+<!-- CAMERA -->
+<section class="cs" id="camera"><div class="wrap">
+  <div class="perch" aria-hidden="true"></div>
+  <p class="kick rv">Case study · Rep camera</p>
+  <h2 class="rv" style="--d:.05s">Real reps earn real minutes</h2>
+  <p class="lede rv" style="--d:.1s">1 push-up = 1 minute. 2 squats = 1 minute.</p>
+  <div class="pdt rv" style="--d:.15s">
+    <div><b>Problem</b><p>Self-reported reps are easy to fake.</p></div>
+    <div><b>Decision</b><p>Only camera reps earn time.</p></div>
+    <div><b>Trade-off</b><p>You need room to step back.</p></div>
+  </div>
+  <div class="vid">
+    <div class="film rv"><video src="img/pushups-demo.mp4" muted loop playsinline autoplay preload="metadata" aria-label="Screen recording of the LockedIn rep counter tracking push-ups"></video></div>
+    <div class="rv" style="--d:.08s"><h3>Recorded in the app</h3>
+      <ul><li><b>Live skeleton.</b></li><li><b>+1 min</b> per rep.</li><li><b>Bigger beat</b> every 5th.</li></ul></div>
+  </div>
+  <div class="solo">
+    <figure class="lv rv"><div class="fr"><iframe data-src="protos/locked.html" title="Out of minutes prototype"></iframe><div class="ld">Loading prototype…</div></div>
+      <figcaption><span class="tag live">Live prototype</span>Out of minutes</figcaption>
+      <div class="ctl"><button class="on" data-click="#v-custom">Lock screen</button><button data-click="#v-ios">iPhone shield</button><button data-click="#v-chat">"Naw" chat</button></div>
+    </figure>
+    <div class="aside rv" style="--d:.08s"><h3>Out of minutes</h3>
+      <ol><li><b>Earn it</b> or ask Orby.</li>
+      <li><b>Orby pushes back.</b> Stern, then sad.</li>
+      <li><b>Never auto-unblocks.</b></li></ol>
+      <p class="hint" style="margin-top:14px">Tap Unblock app.</p></div>
+  </div>
+  <div class="reel-h rv"><h3>Camera frames from Figma</h3><div class="arrows"><button data-dir="-1" aria-label="Previous">←</button><button data-dir="1" aria-label="Next">→</button></div></div>
+  <div class="reel" data-list="ss-33-b12-rep-hud-pushups-real-photo:Push-ups · real camera,ss-34-b13-rep-hud-squats-real-photo:Squats · real camera,ss-04-b01-camera-setup-pushups:First-time setup,ss-06-b04-rep-hud-pushups-3-of-5:3 of 5,ss-07-b05-rep-hud-pushups-goal-hit:Goal hit,ss-08-c01-session-summary:Session summary,ss-09-c02-goal-hit-pushups:Goal-hit splash,ss-10-c05-streak-extended:Streak extended,ss-01-a01-ios-shield-instagram:iOS shield"></div>
+</div></section>
+
+<!-- JOURNAL -->
+<section class="cs" id="journal"><div class="wrap">
+  <div class="perch" aria-hidden="true"></div>
+  <p class="kick rv">Case study · Journal and logging</p>
+  <h2 class="rv" style="--d:.05s">One tap, not a form</h2>
+  <p class="lede rv" style="--d:.1s">Tap a muscle. Rate the effort. Done.</p>
+  <div class="pdt rv" style="--d:.15s">
+    <div><b>Problem</b><p>Easy / Medium / Hard was too vague.</p></div>
+    <div><b>Decision</b><p>Body map + 1–10 slider. Orby is the thumb.</p></div>
+    <div><b>Trade-off</b><p>Small muscles need bigger tap areas.</p></div>
+  </div>
+  <div class="solo">
+    <figure class="lv rv"><div class="fr"><iframe data-src="protos/effort.html" title="Effort slider prototype"></iframe><div class="ld">Loading prototype…</div></div>
+      <figcaption><span class="tag live">Live prototype</span>Effort slider</figcaption>
+    </figure>
+    <div class="aside rv" style="--d:.08s"><h3>Orby is the thumb</h3>
+      <ol><li><b>Hold.</b> He lifts above your thumb.</li>
+      <li><b>Drag.</b> His face follows the number.</li>
+      <li><b>Release.</b> Snap and bounce.</li></ol>
+      <p class="hint" style="margin-top:14px">Drag Orby.</p></div>
+  </div>
+  <div class="reel-h rv"><h3>Journal frames from Figma</h3><div class="arrows"><button data-dir="-1" aria-label="Previous">←</button><button data-dir="1" aria-label="Next">→</button></div></div>
+  <div class="reel" data-list="jo-week:Journal · week,jo-carousel:Today's overview,jo-w2:Log workout · body map,jo-w2b:Tapped chest,jo-w4:Log sheet,jo-effort:Effort · dragging,jo-w8:Session heatmap,jo-logfood:Log food,jo-scan:Barcode scan,jo-nf2:Nutrition facts"></div>
+</div></section>
+
+<!-- FRIENDS -->
+<section class="cs" id="friends"><div class="wrap">
+  <div class="perch" aria-hidden="true"></div>
+  <p class="kick rv">Also designed · Friends</p>
+  <h2 class="rv" style="--d:.05s">Races and co-ops with friends</h2>
+  <p class="lede rv" style="--d:.1s">VS or co-op. Only camera reps count.</p>
+  <div class="lives">
+    <figure class="lv rv"><div class="fr"><iframe data-src="protos/friends.html" title="Friends prototype"></iframe><div class="ld">Loading prototype…</div></div>
+      <figcaption><span class="tag live">Live prototype</span>Group chat and nudges</figcaption>
+      <div class="ctl"><button data-click='[data-nudge="goal"]'>Get nudged</button><button data-click='[data-nudge="vs"]'>VS, behind</button><button data-click='[data-nudge="group"]'>Group nudge</button><button data-click="#reset">Reset</button></div>
+    </figure>
+    <figure class="lv rv" style="--d:.08s"><div class="fr"><iframe data-src="protos/live.html" title="Home with live challenge"></iframe><div class="ld">Loading prototype…</div></div>
+      <figcaption><span class="tag live">Live prototype</span>Live challenge on Home</figcaption>
+      
+      <div class="ctl"><button data-click='[data-m="0"]'>No challenge</button><button data-click='[data-m="1"]'>1 live</button><button class="on" data-click='[data-m="2"]'>2 live</button></div>
+    </figure>
+  </div>
+  <div class="reel-h rv"><h3>Friends frames from Figma</h3><div class="arrows"><button data-dir="-1" aria-label="Previous">←</button><button data-dir="1" aria-label="Next">→</button></div></div>
+  <div class="reel" data-list="ss-11-f01-friends-tab:Friends tab,ss-12-f05-vs-challenge-sheet:VS challenge,ss-13-f06-chat-live-vs-card:Live VS card in chat"></div>
+</div></section>
+
+<style>
+.ba{display:grid;grid-template-columns:minmax(0,1.25fr) auto minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:center;margin-top:44px}
+.ba .col{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:clamp(16px,2.4vw,28px)}
+.ba h3{font-size:26px}
+.ba .sub{font-size:14px;color:var(--ink2);margin-top:4px}
+.grid7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin-top:18px}
+.grid7 .ph{box-shadow:0 0 0 3px #17181c,0 10px 20px -10px rgba(0,0,0,.4)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:18px}
+.grid3 .ph{box-shadow:0 0 0 5px #17181c,0 16px 30px -14px rgba(0,0,0,.45)}
+.arrow-big{font:400 54px 'Instrument Serif';color:var(--or)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:40px}
+.steps div{border-top:2px solid var(--ink);padding-top:14px}
+.steps b{font:600 14px Poppins}
+.steps p{font-size:15px;color:var(--ink2);margin-top:6px}
+@media(max-width:960px){.ba{grid-template-columns:1fr}.arrow-big{transform:rotate(90deg);justify-self:center}.steps{grid-template-columns:1fr}.grid7{grid-template-columns:repeat(5,minmax(0,1fr))}}
+</style>
+
+<!-- PROCESS -->
+<section class="cs" id="process"><div class="wrap">
+  <div class="perch" aria-hidden="true"></div>
+  <p class="kick rv">Process</p>
+  <h2 class="rv" style="--d:.05s">14 slides → 1 chat</h2>
+  <p class="lede rv" style="--d:.1s">Same onboarding, before and after.</p>
+  <div class="ba">
+    <div class="col rv"><h3>Before</h3><p class="sub">14 slides.</p><div class="grid7" id="before"></div></div>
+    <div class="arrow-big rv" style="--d:.1s" aria-hidden="true">→</div>
+    <div class="col rv" style="--d:.18s"><h3>After</h3><p class="sub">One chat.</p><div class="grid3" id="after"></div></div>
+  </div>
+  <div class="steps">
+    <div class="rv"><b>Research</b><p>Habit and notification papers set the rules.</p></div>
+    <div class="rv" style="--d:.08s"><b>Figma</b><p>Every flow, edge cases included.</p></div>
+    <div class="rv" style="--d:.16s"><b>Prototype and hand-off</b><p>Coded motion, shipped as React Native kits.</p></div>
+  </div>
+</div></section>
+
+<style>
+.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;margin-top:40px}
+.rules div{padding:16px 0;border-top:1px solid #272a31}
+.rules b{font:600 14px Poppins;color:#fff}
+.rules p{font-size:15px;color:#A9A6A0;margin-top:4px}
+.board{margin-top:48px;border-radius:22px;overflow:hidden;border:1px solid #272a31;background:#fff}
+.board img{display:block;width:100%;height:auto}
+@media(max-width:760px){.rules{grid-template-columns:1fr}}
+</style>
+
+<!-- HOW ORBY THINKS -->
+<section class="cs dk" id="thinks"><div class="wrap">
+  <div class="perch" aria-hidden="true"></div>
+  <p class="kick rv">How Orby thinks</p>
+  <h2 class="rv" style="--d:.05s">A rulebook for every message</h2>
+  <p class="lede rv" style="--d:.1s">What Orby says, when, and when he stays quiet.</p>
+  <div class="rules">
+    <div class="rv"><b>Milestones on days 1, 3, 7, 10 and 14</b><p>Fire at the goal hit. Orby evolves.</p></div>
+    <div class="rv" style="--d:.05s"><b>Goals change only with consent</b><p>Orby suggests. You decide.</p></div>
+    <div class="rv"><b>An adaptive push budget</b><p>Two a day. Backs off when ignored.</p></div>
+    <div class="rv" style="--d:.05s"><b>Guilt has limits</b><p>Never about food or body.</p></div>
+  </div>
+  <div class="lives">
+    <figure class="lv rv"><div class="fr"><iframe data-src="protos/motion.html#la" title="Live Activities prototype"></iframe><div class="ld">Loading prototype…</div></div>
+      <figcaption><span class="tag live">Live prototype</span>Live Activities</figcaption>
+      <div class="ctl"><button class="on" data-click='[data-la="streak"]'>Save streak</button><button data-click='[data-la="screen"]'>Screen time</button><button data-click='[data-la="revive"]'>Revive</button><button data-click="#laDo">+1 squat</button></div>
+    </figure>
+    <figure class="lv rv" style="--d:.08s"><div class="fr"><iframe data-src="protos/motion.html#wi" title="Action widgets prototype"></iframe><div class="ld">Loading prototype…</div></div>
+      <figcaption><span class="tag live">Live prototype</span>Action widgets</figcaption>
+      <p class="hint">Tap the buttons on the widgets.</p>
+    </figure>
+  </div>
+  <h3 class="rv" style="font-size:30px;margin-top:56px">Backed by research</h3>
+  <div class="rules">
+    <div class="rv"><b>Reward the moment, recap the week</b><p>Recaps on days 7 and 14 (Mouchabac 2021).</p></div>
+    <div class="rv" style="--d:.05s"><b>End on the win</b><p>No upsell after a win (James 2019).</p></div>
+    <div class="rv"><b>Measure reps, not time in the app</b><p>Count reps, not app time (Jo and Baek 2023).</p></div>
+    <div class="rv" style="--d:.05s"><b>Predictable celebrations</b><p>No random bonuses (Clark and Zack 2023).</p></div>
+  </div>
+</div></section>
+
+<style>
+.biz{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);margin-top:40px;align-items:start}
+.stat{display:flex;gap:clamp(18px,3vw,40px);flex-wrap:wrap}
+.stat div{flex:1 1 200px}
+.stat b{display:block;font:400 clamp(64px,8vw,104px)/1 'Instrument Serif';color:var(--or2)}
+.stat p{font-size:15px;color:var(--ink2);margin-top:8px}
+.note{font-size:13px;color:var(--ink2);margin-top:18px}
+.biz ul{margin:0;padding:0;list-style:none}
+.biz li{padding:14px 0;border-top:1px solid var(--line);font-size:15.5px;color:var(--ink2)}
+.biz li b{color:var(--ink)}
+@media(max-width:860px){.biz{grid-template-columns:1fr}}
+</style>
+
+<!-- BUSINESS -->
+<section class="cs" id="business"><div class="wrap">
+  <div class="perch" aria-hidden="true"></div>
+  <p class="kick rv">Built as a company</p>
+  <h2 class="rv" style="--d:.05s">Built with the business in mind</h2>
+  <p class="lede rv" style="--d:.1s">I run operations at Gym Army, the brand behind LockedIn.</p>
+  <div class="biz">
+    <div class="rv">
+      <div class="stat"><div><b data-count="53">0</b><p>% of U.S. adults say they're on their phone too much. ~143M people.</p></div><div><b data-count="45">0</b><p>% tried to cut back. ~121M people.</p></div></div>
+      <p class="note">Source: Pew Research Center, survey of 9,750 U.S. adults, 2026.</p>
+    </div>
+    <ul class="rv" style="--d:.08s">
+      <li><b>Operations.</b> 3PL, shipping, support.</li>
+      <li><b>Growth.</b> Ads, funnels, email, content.</li>
+      <li><b>Product.</b> Everything on this page.</li>
+    </ul>
+  </div>
+</div></section>
+
+<style>
+.contact{padding:clamp(72px,9vw,132px) 0;background:var(--ink);color:#F2F0EB}
+.contact h2{font-size:clamp(46px,6vw,84px);line-height:1}
+.contact p{color:#A9A6A0;font-size:18px;margin-top:16px}
+.mail{display:inline-block;margin-top:26px;font:400 clamp(26px,3.4vw,40px) 'Instrument Serif';color:#fff;text-decoration:none;border-bottom:1px solid var(--or);padding-bottom:4px;transition:color .3s}
+.mail:hover{color:var(--or)}
+.foot{margin-top:56px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:13px;color:#77746d}
+.foot a{color:#c9c6bf;text-decoration:none}
+</style>
+<section class="contact" id="contact"><div class="wrap">
+  <div class="perch" aria-hidden="true"></div>
+  <h2 class="rv">Let's talk.</h2>
+  <a class="mail rv" style="--d:.12s" href="mailto:summitkabir6@gmail.com">summitkabir6@gmail.com</a>
+  <div class="foot"><span>Summit Kabir · LockedIn by Gym Army</span><a href="#hero" data-to="hero">Back to top ↑</a></div>
+</div></section>
+
+<div class="trav" id="trav" title="Next section"><div class="tv"><div class="dz"><div class="orbit"><i class="st" style="animation-delay:-0.00s">★</i><i class="st" style="animation-delay:-0.24s">✦</i><i class="st" style="animation-delay:-0.48s">★</i><i class="st" style="animation-delay:-0.72s">✦</i><i class="st" style="animation-delay:-0.96s">★</i></div><svg class="dzeyes" viewBox="0 0 260 260"><defs><radialGradient id="og" cx="130" cy="140" r="72" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FEC68C"/><stop offset=".3" stop-color="#FDBF80"/><stop offset=".6" stop-color="#FB9A46"/><stop offset="1" stop-color="#F57A18"/></radialGradient></defs>
+<ellipse cx="108" cy="129" rx="12.5" ry="14.5" fill="url(#og)"/><ellipse cx="152" cy="129" rx="12.5" ry="14.5" fill="url(#og)"/>
+<g class="sp l"><path d="M108.0,128.0 L108.2,128.1 L108.4,128.2 L108.5,128.4 L108.5,128.7 L108.3,129.0 L108.1,129.3 L107.7,129.5 L107.3,129.5 L106.8,129.5 L106.3,129.3 L105.8,128.9 L105.5,128.4 L105.3,127.7 L105.2,127.0 L105.4,126.2 L105.8,125.4 L106.4,124.8 L107.2,124.3 L108.2,124.0 L109.2,123.9 L110.3,124.2 L111.3,124.7 L112.2,125.5 L112.9,126.6 L113.3,127.8 L113.4,129.2 L113.1,130.6 L112.5,131.9 L111.5,133.1 L110.2,134.0 L108.7,134.6 L107.0,134.7 L105.3,134.5 L103.7,133.8 L102.2,132.6 L101.0,131.2 L100.3,129.4 L99.9,127.4 L100.1,125.4 L100.9,123.4 L102.1,121.6 L103.8,120.1 L105.8,119.1 L108.0,118.7 L110.4,118.7 L112.7,119.4 L114.8,120.7 L116.6,122.5 L117.9,124.8 L118.6,127.3 L118.7,130.0 L118.0,132.6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></g>
+<g class="sp r"><path d="M152.0,128.0 L152.2,128.1 L152.4,128.2 L152.5,128.4 L152.5,128.7 L152.3,129.0 L152.1,129.3 L151.7,129.5 L151.3,129.5 L150.8,129.5 L150.3,129.3 L149.8,128.9 L149.5,128.4 L149.3,127.7 L149.2,127.0 L149.4,126.2 L149.8,125.4 L150.4,124.8 L151.2,124.3 L152.2,124.0 L153.2,123.9 L154.3,124.2 L155.3,124.7 L156.2,125.5 L156.9,126.6 L157.3,127.8 L157.4,129.2 L157.1,130.6 L156.5,131.9 L155.5,133.1 L154.2,134.0 L152.7,134.6 L151.0,134.7 L149.3,134.5 L147.7,133.8 L146.2,132.6 L145.0,131.2 L144.3,129.4 L143.9,127.4 L144.1,125.4 L144.9,123.4 L146.1,121.6 L147.8,120.1 L149.8,119.1 L152.0,118.7 L154.4,118.7 L156.7,119.4 L158.8,120.7 L160.6,122.5 L161.9,124.8 L162.6,127.3 L162.7,130.0 L162.0,132.6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></g></svg></div><canvas id="heroRive" data-mood="0" width="520" height="520" aria-label="Orby"></canvas></div></div><div class="bub" id="bub"></div>
+<script src="orby-riv.js"></script>
+<script src="rive.js"></script>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+
+/* ---------- phone figures ---------- */
+const fig=(src,cap,eager)=>`<figure class="it rv"><div class="ph"><img src="img/${src}.webp" alt="${cap}" width="393" height="852" ${eager?'':'loading="lazy"'} decoding="async"></div><figcaption><span class="tag">Figma</span>${cap}</figcaption></figure>`;
+$$('.reel').forEach(r=>{r.innerHTML=r.dataset.list.split(',').map(p=>{const [s,c]=p.split(':');return fig(s,c)}).join('')});
+const V1=['14-1-splash','13-2-hello','12-3-name','11-4-bond','10-5-demo-fitlock','09-6-demo-lock','08-6b-demo-lock-unlocked','07-7-demo-your-day','06-8-turn','05-9-goal','04-10-screen-time','03-11-time-thieves','02-12-building','01-13-plan-reveal'];
+$('#before').innerHTML=V1.map(n=>`<div class="ph"><img src="img/v1-${n}.webp" alt="" width="393" height="852" loading="lazy"></div>`).join('');
+$('#after').innerHTML=['ob-intro','ob-goals','ob-applock'].map(n=>`<div class="ph"><img src="img/${n}.webp" alt="" width="393" height="852" loading="lazy"></div>`).join('');
+const markLoaded=img=>{const f=()=>img.classList.add('ok');if(img.complete&&img.naturalWidth)f();else{img.addEventListener('load',f);img.addEventListener('error',f)}};
+$$('.ph img').forEach(markLoaded);
+$$('video').forEach(v=>{v.classList.add('ok');v.play&&v.play().catch(()=>{})});
+
+/* stagger reel items */
+$$('.reel').forEach(r=>$$('.it',r).forEach((it,i)=>it.style.setProperty('--d',(Math.min(i,6)*.07)+'s')));
+
+/* ---------- reveal on scroll ---------- */
+const rvIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');rvIO.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px',threshold:.08});
+$$('.rv').forEach(el=>rvIO.observe(el));
+/* reel items reveal horizontally too */
+$$('.reel').forEach(r=>{const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{root:r,threshold:.01});$$('.it',r).forEach(it=>io.observe(it))});
+
+/* ---------- reel arrows ---------- */
+$$('.reel-h').forEach(h=>{
+  const reel=h.nextElementSibling,[pv,nx]=$$('button',h);
+  const upd=()=>{const st=reel.scrollLeft<4,en=reel.scrollLeft+reel.clientWidth>reel.scrollWidth-4;pv.disabled=st;nx.disabled=en;reel.classList.toggle('fl',!st);reel.classList.toggle('nofr',en)};
+  [pv,nx].forEach(b=>b.addEventListener('click',()=>glide(reel,reel.scrollLeft+(+b.dataset.dir)*reel.clientWidth*.8,'x')));
+  reel.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);setTimeout(upd,100);
+  reel.tabIndex=0;reel.addEventListener('keydown',e=>{if(e.key==='ArrowRight')nx.click();if(e.key==='ArrowLeft')pv.click()});
+});
+
+/* ---------- eased scrolling (runs in JS, so it stays smooth with Reduce Motion on) ---------- */
+const easeIO=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+let glideTok=0;
+function glide(el,to,axis){
+  const tok=++glideTok,isWin=el===window,from=axis==='x'?el.scrollLeft:(isWin?scrollY:el.scrollTop);
+  if(axis==='x'){to=Math.max(0,Math.min(to,el.scrollWidth-el.clientWidth));el.style.scrollSnapType='none'}
+  const d=to-from,dur=Math.min(1100,Math.max(450,Math.abs(d)*.45)),t0=performance.now();
+  const step=t=>{if(tok!==glideTok&&axis!=='x')return;const k=Math.min(1,(t-t0)/dur),v=from+d*easeIO(k);
+    if(axis==='x')el.scrollLeft=v;else scrollTo(0,v);
+    if(k<1)requestAnimationFrame(step);else if(axis==='x')el.style.scrollSnapType=''};
+  requestAnimationFrame(step);
+}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-to]');if(!a)return;const t=document.getElementById(a.dataset.to);if(!t)return;e.preventDefault();
+  glide(window,t.getBoundingClientRect().top+scrollY-(a.dataset.to==='hero'?0:64),'y');history.replaceState(null,'','#'+a.dataset.to)});
+['wheel','touchstart','keydown'].forEach(ev=>addEventListener(ev,()=>{glideTok++},{passive:true}));
+
+/* ---------- nav state ---------- */
+const top=$('#top');
+const secs=$$('#nav a').map(a=>[a,document.getElementById(a.dataset.to)]);
+const onScroll=()=>{top.classList.toggle('sc',scrollY>8);const y=scrollY+innerHeight*.35;let cur=null;secs.forEach(([a,s])=>{if(s&&s.offsetTop<=y)cur=a});secs.forEach(([a])=>a.classList.toggle('on',a===cur))};
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+
+/* ---------- live prototypes: load near view, replay on view ---------- */
+const frames=$$('.lv iframe');
+const ifIO=new IntersectionObserver(es=>es.forEach(e=>{
+  const f=e.target;
+  if(e.isIntersecting&&!f.src){const bgc=getComputedStyle(f.closest('.cs')||document.body).backgroundColor;const bg=(!bgc||bgc==='rgba(0, 0, 0, 0)')?getComputedStyle(document.body).backgroundColor:bgc;const [p,hs]=f.dataset.src.split('#');f.src=p+'?bg='+encodeURIComponent(bg)+(hs?'#'+hs:'');f.addEventListener('load',()=>{setTimeout(()=>{f.classList.add('ok');const ld=f.nextElementSibling;ld&&ld.classList.add('gone')},350)},{once:true})}
+}),{rootMargin:'700px 0px'});
+frames.forEach(f=>ifIO.observe(f));
+const replayIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const f=$('iframe',e.target);setTimeout(()=>f.contentWindow&&f.contentWindow.postMessage({replay:true},'*'),500)}}),{threshold:.6});
+$$('.lv').forEach(l=>{if($('[data-replay]',l))replayIO.observe(l)});
+$$('.ctl').forEach(c=>{const f=$('iframe',c.closest('.lv'));$$('button',c).forEach(b=>b.addEventListener('click',()=>{
+  if(!f.contentWindow)return;
+  if(b.dataset.replay)f.contentWindow.postMessage({replay:true},'*');else f.contentWindow.postMessage({click:b.dataset.click},'*');
+  if(!b.dataset.replay&&!/Reset|reset|\+1/.test(b.textContent)){$$('button',c).forEach(x=>x.classList.toggle('on',x===b))}
+}))});
+
+/* ---------- counters ---------- */
+const cIO=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;cIO.unobserve(e.target);const el=e.target,to=+el.dataset.count,t0=performance.now();
+  const f=t=>{const k=Math.min(1,(t-t0)/1400);el.textContent=Math.round(to*(1-Math.pow(1-k,4)));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}),{threshold:.6});
+$$('[data-count]').forEach(el=>cIO.observe(el));
+
+/* ---------- Orby (production Rive file) ---------- */
+const MOODS=['Idle','Talking','Listening','Happy','Shocked','Thinking','Celebrating','Concerned','Sleepy','Teasing','Fired up','Focused','Suspicious','Stern','Proud','Sad'];
+const FACE={0:'idle',1:'talking',2:'listening',3:'happy',4:'shocked',5:'thinking',6:'celebrating',7:'concerned',8:'idle',9:'teasing',10:'stern',11:'focused',12:'thinking',13:'stern',14:'proud',15:'concerned'};
+const orbs=[];
+function fallback(cv){const img=document.createElement('img');img.alt='Orby';img.src='img/faces/'+FACE[+cv.dataset.mood||0]+'.png';img.style.animation='float 3s ease-in-out infinite';cv.replaceWith(img);return img}
+function makeOrb(cv){
+  const o={cv,ready:false,r:null,vm:null,img:null};
+  const timer=setTimeout(()=>{if(!o.ready)o.img=fallback(cv)},6000);
+  try{
+    rive.RuntimeLoader.setWasmUrl(new URL('rive.wasm',location.href).href);
+    const bin=atob(window.ORBY_RIV),buf=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);
+    o.r=new rive.Rive({buffer:buf.buffer,canvas:cv,autoplay:true,stateMachines:'Orby',autoBind:true,
+      onLoad:()=>{clearTimeout(timer);if(o.img)return;o.ready=true;o.r.resizeDrawingSurfaceToCanvas();o.vm=o.r.viewModelInstance;setMood(o,+cv.dataset.mood||0)},
+      onLoadError:()=>{clearTimeout(timer);o.img=fallback(cv)}});
+  }catch(err){clearTimeout(timer);o.img=fallback(cv)}
+  orbs.push(o);return o;
+}
+function setMood(o,m){
+  if(o.vm){try{o.vm.number('mood').value=m}catch(e){}}
+  else if(o.img){o.img.src='img/faces/'+FACE[m]+'.png'}
+}
+function vmSet(o,kind,name,val){if(!o.vm)return;try{const p=o.vm[kind](name);if(kind==='trigger')p.trigger();else p.value=val}catch(e){}}
+const hero=makeOrb($('#heroRive'));
+const lab=hero;let labMood=0;
+
+/* lab controls */
+const moodBox=$('#moods');
+moodBox.innerHTML=MOODS.map((m,i)=>`<button data-m="${i}" class="${i?'':'on'}">${m}</button>`).join('');
+moodBox.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$('button',moodBox).forEach(x=>x.classList.toggle('on',x===b));labMood=+b.dataset.m;lastMood=-1;mood(labMood);$('#moodName').textContent=MOODS[+b.dataset.m]});
+const stageBox=$('#stages');
+stageBox.innerHTML=['Day 0','Spark · day 3','Ember · day 7','Blaze · day 14'].map((s,i)=>`<button data-s="${i}" class="${i?'':'on'}">${s}</button>`).join('');
+let curStage=0;
+stageBox.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=+b.dataset.s;$$('button',stageBox).forEach(x=>x.classList.toggle('on',x===b));
+  if(s>curStage)vmSet(lab,'trigger','levelUp');setTimeout(()=>vmSet(lab,'number','stage',s),s>curStage?400:0);curStage=s});
+let lit=false;$('#litBtn').addEventListener('click',e=>{lit=!lit;e.currentTarget.classList.toggle('on',lit);vmSet(lab,'boolean','lit',lit)});
+$('#lvlBtn').addEventListener('click',()=>vmSet(lab,'trigger','levelUp'));
+
+/* ===== immersion layer ===== */
+/* ticker: facts from the product, looping */
+const FACTS=[['1','push-up buys 1 minute'],['2','squats buy 1 minute'],['16','Orby moods'],['236','exercises to log'],['14','days of Orby logic'],['5','milestone days'],['1','popup per app open, max'],['0','random rewards']];
+const tk=FACTS.map(([n,t])=>`<span><i></i><b>${n}</b>${t}</span>`).join('');$('#run').innerHTML=tk+tk;
+
+/* headings: word-by-word rise */
+$$('.cs h2, .hero h1, .contact h2').forEach(h=>{let i=0;const walk=n=>{[...n.childNodes].forEach(c=>{if(c.nodeType===3){const f=document.createDocumentFragment();c.textContent.split(/(\s+)/).forEach(w=>{if(!w)return;if(/^\s+$/.test(w)){f.append(w);return}const o=document.createElement('span');o.className='wd';o.innerHTML=`<span style="--i:${i++}">${w}</span>`;f.append(o)});c.replaceWith(f)}else if(c.nodeType===1&&c.tagName!=='BR')walk(c)})};walk(h);h.classList.add('rv')});
+$$('.cs h2, .hero h1, .contact h2').forEach(el=>rvIO.observe(el));
+
+/* scroll progress bar */
+const prog=$('#prog');let pRaf=0;
+const pUpd=()=>{pRaf=0;const m=document.documentElement.scrollHeight-innerHeight;prog.style.transform=`scaleX(${m>0?scrollY/m:0})`};
+addEventListener('scroll',()=>{if(!pRaf)pRaf=requestAnimationFrame(pUpd)},{passive:true});pUpd();
+
+/* cursor glow, eased */
+const glow=$('#glow');let gx=innerWidth/2,gy=innerHeight/3,tx=gx,ty=gy;
+addEventListener('pointermove',e=>{tx=e.clientX;ty=e.clientY},{passive:true});
+(function gl(){gx+=(tx-gx)*.12;gy+=(ty-gy)*.12;glow.style.transform=`translate(${gx}px,${gy}px)`;requestAnimationFrame(gl)})();
+
+/* sparks */
+function burst(x,y,n=12,spread=70){for(let i=0;i<n;i++){const s=document.createElement('i');s.className='spark'+(i%3?'':' d');const a=Math.PI*2*i/n+Math.random()*.5,r=spread*(.55+Math.random()*.6);
+  s.style.left=x+'px';s.style.top=y+'px';s.style.setProperty('--x',Math.cos(a)*r+'px');s.style.setProperty('--y',Math.sin(a)*r-14+'px');document.body.appendChild(s);setTimeout(()=>s.remove(),800)}}
+document.addEventListener('click',e=>{const b=e.target.closest('button,.btn,.chip');if(!b)return;const r=b.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,10,46)});
+
+/* 3D tilt on real phone frames */
+if(matchMedia('(pointer:fine)').matches){$$('.reel .ph, .stage .ph, .grid3 .ph').forEach(p=>{p.classList.add('tilt');const base=p.closest('.stage')?' rotate(3deg)':'';
+  p.addEventListener('pointermove',e=>{const r=p.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;p.style.transition='transform .12s linear';p.style.transform=`perspective(900px) rotateY(${x*14}deg) rotateX(${-y*12}deg) translateY(-6px) scale(1.03)${base}`});
+  p.addEventListener('pointerleave',()=>{p.style.transition='';p.style.transform=base?base.trim():''})})}
+
+/* explored streak + companion Orby lines */
+/* ===== Orby: the tour guide =====
+   He narrates what used to be paragraphs, floats around what you're looking at,
+   and slides the phone reels along himself. */
+const LINES={hero:["Hi, I'm Orby. Scroll!",3],onboarding:['This is where we met.',3],orby:["That's me!",6],home:['Drag up. Light it.',14],camera:['Every rep counts.',10],journal:['Hold me. I float.',11],friends:['Race your friends.',9],process:['14 slides → 1 chat.',5],thinks:['My rulebook.',13],business:['The why.',14],contact:['You saw it all. Say hi!',6]};
+const trav=$('#trav'),bub=$('#bub'),TW=260,small=()=>innerWidth<760;
+const lerp=(a,b,t)=>a+(b-a)*t, clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const eIO=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const txt=el=>(el?el.textContent:'').replace(/\s+/g,' ').trim();
+const capOf=fig=>{const c=$('figcaption',fig);if(!c)return '';const k=c.cloneNode(true);$$('.tag',k).forEach(x=>x.remove());return txt(k)};
+function mk(cls,lines){const d=document.createElement('div');d.className='spot '+(cls||'');d._lines=lines||[];d.setAttribute('aria-hidden','true');return d}
+
+/* --- collect the words Orby will say, then take them off the page --- */
+const SECL={hero:[[LINES.hero[0],3]],contact:[[LINES.contact[0],6]]};
+$$('section.cs').forEach(sec=>{
+  const id=sec.id,lines=[];const lede=$('.lede',sec);if(lede){lines.push([txt(lede),3]);lede.remove()}
+  const pdt=$('.pdt',sec);if(pdt){$$('div',pdt).forEach(d=>{const b=txt($('b',d)),p=txt($('p',d));lines.push([`<b>${b}.</b> ${p}`,b==='Problem'?7:b==='Decision'?11:5])});pdt.remove()}
+  SECL[id]=[[LINES[id]?LINES[id][0]:'',LINES[id]?LINES[id][1]:3],...lines].filter(l=>l[0]);
+});
+$$('.lives').forEach(row=>{const l=[];$$('.lv',row).forEach(f=>{const h=$('.hint',f),n=capOf(f);if(h){if(txt(h))l.push([`<b>${n}.</b> ${txt(h)}`,3]);h.remove()}else if(n)l.push([`<b>${n}.</b> Try it.`,3])});row.append(mk('',l))});
+$$('.orbylab .lv .hint').forEach(h=>h.remove());
+$$('.solo').forEach(so=>{const a=$('.aside',so),l=[];$$('li',a).forEach(li=>l.push([li.innerHTML.replace(/<b>(.*?)<\/b>/,'<b>$1</b>'),3]));const h=$('.hint',a);if(h)l.push([txt(h),6]);$('ol',a)?.remove();h?.remove();a.prepend(mk('inl',l))});
+{const v=$('.vid .rv:last-child');if(v){const l=$$('li',v).map(li=>[li.innerHTML,10]);$('ul',v)?.remove();v.prepend(mk('inl',[["That's Summit, mid-rep.",4],...l]))}}
+{const ar=$('.arrow-big');if(ar){const w=document.createElement('div');w.className='ba-mid';ar.replaceWith(w);w.append(mk('',[['Before.',7],['After. One chat.',3]]),ar)}}
+{const h=[...$$('#thinks h3')].pop();if(h){const w=document.createElement('div');w.className='hrow';h.replaceWith(w);w.append(h,mk('sm',[['Real research behind every rule.',5]]))}}
+{const st=$('.biz .stat');if(st)st.parentElement.prepend(mk('inl',[['Lots of people feel it.',4]]))}
+$$('.reel-h').forEach(h=>{const sp=mk('sm',[]);sp._reel=h.nextElementSibling;$('.arrows',h).prepend(sp)});
+const heroSpot=$('#perch-hero'),labSpot=$('#labSlot');
+heroSpot._lines=[];labSpot._lines=[['My spot. Change my mood.',3]];
+[heroSpot,labSpot,...$$('.perch')].forEach(p=>{p.classList.add('spot');if(!p._lines)p._lines=[]});
+const SPOTS=$$('.spot');
+
+/* --- speech --- */
+let queue=[],qT=0,lastMood=-1,target=null,fly=null,pos=null,heroHover=false,switchAt=0,landed=false;
+const done=new Set(),doneSec=new Set();
+const mood=m=>{if(m!==lastMood){lastMood=m;setMood(hero,m)}};
+function show(html,m){bub.innerHTML=html;bub.classList.add('on');if(m!=null){lastMood=-1;mood(m)}}
+function quiet(){bub.classList.remove('on');lastMood=-1;mood(target===labSpot?labMood:0)}
+let qEnd=null;
+function narrate(lines,end){clearTimeout(qT);queue=lines.slice();qEnd=end||null;step()}
+function step(){if(!queue.length){qT=setTimeout(quiet,300);const e=qEnd;qEnd=null;if(e)e();return}const [h,m]=queue.shift();show(h,m);qT=setTimeout(step,clamp(1400+h.replace(/<[^>]+>/g,'').length*48,2200,4800))}
+
+/* --- which spot the reader is looking at --- */
+function pick(){const focus=innerHeight*.45;let best=null,bd=1e9;
+  for(const sp of SPOTS){const r=sp.getBoundingClientRect();if(!r.width)continue;const vis=r.bottom>72&&r.top<innerHeight-20;const d=Math.abs(r.top+r.height/2-focus)+(vis?0:4000);if(d<bd){bd=d;best=sp}}
+  if(target&&best!==target){const r=target.getBoundingClientRect(),dc=Math.abs(r.top+r.height/2-focus)+((r.bottom>72&&r.top<innerHeight-20)?0:4000);if(dc-bd<70)return target}
+  return best}
+
+/* --- reel tour: Orby slides the phones along and names each one --- */
+let tour=null;
+function startTour(reel){const items=$$('.it',reel);tour={reel,items,i:0,next:performance.now()+900,hold:0,pushT:0};
+  ['pointerenter','touchstart','wheel'].forEach(ev=>reel.addEventListener(ev,()=>{if(tour&&tour.reel===reel)tour.hold=performance.now()+5000},{passive:true}))}
+function tourTick(t){if(!tour)return;if(t<tour.hold||t<tour.next)return;
+  const {reel,items}=tour;const atEnd=reel.scrollLeft+reel.clientWidth>=reel.scrollWidth-6;
+  tour.i=atEnd?0:tour.i+1;const it=items[tour.i];if(!it)return;
+  glide(reel,atEnd?0:it.offsetLeft-reel.offsetLeft-10,'x');tour.pushT=t;
+  clearTimeout(qT);queue=[];show(atEnd?'Back to the start.':capOf(it),atEnd?9:3);qT=setTimeout(quiet,1900);
+  tour.next=t+2400}
+
+/* --- hero cursor follow --- */
+let fx=0,fy=0,fvx=0,fvy=0,ftx=0,fty=0;
+if(matchMedia('(pointer:fine)').matches){const heroEl=$('#hero');
+  let spin=0,lastAng=null,lastT=0;
+  heroEl.addEventListener('pointermove',e=>{heroHover=true;const r=heroSpot.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+    /* circles around Orby make him dizzy */
+    {const ox=cx+fx,oy=cy+fy,dx=e.clientX-ox,dy=e.clientY-oy,dist=Math.hypot(dx,dy),now=performance.now();
+     spin*=Math.pow(.5,(now-lastT)/2600);lastT=now;
+     if(dist>r.width*.25&&dist<r.width*2.4){const ang=Math.atan2(dy,dx);if(lastAng!=null){let d=ang-lastAng;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;spin+=d}lastAng=ang}else lastAng=null;
+     if(Math.abs(spin)>Math.PI*3.2&&now>dizzyUntil+2500&&target===heroSpot&&!fly){spin=0;getDizzy(now)}}
+    ftx=clamp((e.clientX-cx)*.42,-110,24);fty=clamp((e.clientY-cy)*.42,-120,36);
+    if(target===heroSpot&&!fly&&!bub.classList.contains('on')&&performance.now()>dizzyUntil){const d=Math.hypot(e.clientX-(cx+fx),e.clientY-(cy+fy));mood(d<r.width*.45?3:d<r.width*1.4?2:0)}});
+  heroEl.addEventListener('pointerleave',()=>{heroHover=false;ftx=0;fty=0})}
+let dizzyUntil=0;
+function getDizzy(now){dizzyUntil=now+3400;trav.classList.add('dizzy');lastMood=-1;mood(0);clearTimeout(qT);queue=[];show('Whoa… my head.',0);
+  setTimeout(()=>{show('Stop spinning me!',0)},1500);
+  setTimeout(()=>{trav.classList.remove('dizzy');lastMood=-1;mood(7);show('Okay. I\'m okay.',7);qT=setTimeout(quiet,1600)},3400)}
+let hi=0;const cyc=[0,3,1,6,14,2];
+setInterval(()=>{if(target!==heroSpot||heroHover||fly||bub.classList.contains('on'))return;hi=(hi+1)%cyc.length;lastMood=-1;mood(cyc[hi])},2600);
+
+/* --- where he floats for a spot --- */
+function home(sp,t){const r=sp.getBoundingClientRect();let x=r.left+r.width/2,y=r.top+r.height/2;
+  const big=small()?84:clamp(innerWidth*.12,120,190);let sz=sp===heroSpot||sp===labSpot?r.width:Math.max(r.width*1.25,big);
+  if(sp._reel){const rr=sp._reel.getBoundingClientRect(),p=tour&&tour.reel===sp._reel?(tour.i/Math.max(1,tour.items.length-1)):0;
+    x=rr.left+rr.width*(.12+.76*p)+Math.sin(t/900)*10;y=rr.top+18+Math.cos(t/700)*6;sz=small()?76:clamp(innerWidth*.09,96,140)}
+  else if(sp!==heroSpot&&sp!==labSpot){x+=Math.sin(t/1900)*34+Math.sin(t/770)*8;y+=Math.cos(t/1500)*22}
+  return {x,y,s:sz/TW}}
+
+function frame(t){
+  const nx=pick();
+  if(nx&&nx!==target&&t>switchAt){
+    if(pos){const a=home(nx,t),dist=Math.hypot(a.x-pos.x,a.y-pos.y);
+      fly={t0:t,from:{...pos},dur:clamp(520+dist*.38,560,1150),dir:a.x>=pos.x?1:-1,arc:clamp(40+dist*.2,50,240),flip:dist>380};
+      clearTimeout(qT);queue=[];qEnd=null;bub.classList.remove('on');if(dist>380){lastMood=-1;mood(10)}}
+    target=nx;switchAt=t+250;tour=null;landed=false}
+  if(!target){requestAnimationFrame(frame);return}
+  const isHero=target===heroSpot;
+  fvx=(fvx+((isHero?ftx:0)-fx)*.085)*.78;fvy=(fvy+((isHero?fty:0)-fy)*.085)*.78;fx+=fvx;fy+=fvy;
+  const a=home(target,t);let ax=a.x,ay=a.y;if(isHero){ax+=fx;ay+=fy}
+  const half=a.s*TW/2;ay=clamp(ay,72+half*.6,innerHeight-half*.6-8);ax=clamp(ax,half*.5,innerWidth-half*.5);
+  let x=ax,y=ay,sc=a.s,rot=isHero?clamp(fvx*1.1,-14,14):Math.sin(t/2100)*6,sx=1,sy=1;
+  if(isHero){const q=Math.min(.12,Math.hypot(fvx,fvy)*.008);sx=1+q;sy=1-q}
+  if(t<dizzyUntil){rot+=Math.sin(t/110)*13;x+=Math.sin(t/170)*9;y+=Math.cos(t/230)*5}
+  if(tour&&t-tour.pushT<500){const k=(t-tour.pushT)/500;rot+=Math.sin(Math.PI*k)*-16;sx*=1+Math.sin(Math.PI*k)*.08;sy*=1-Math.sin(Math.PI*k)*.08}
+  if(fly){const k=clamp((t-fly.t0)/fly.dur,0,1),e=eIO(k);
+    x=lerp(fly.from.x,ax,e);y=lerp(fly.from.y,ay,e)-fly.arc*Math.sin(Math.PI*k);sc=lerp(fly.from.s,sc,e);
+    rot=fly.flip?fly.dir*360*e:fly.dir*18*Math.sin(Math.PI*k);const st=Math.sin(Math.PI*k)*.14;sx=1-st*.6;sy=1+st;
+    if(k>=1){fly=null;trav.classList.remove('land');void trav.offsetWidth;trav.classList.add('land');burst(x,y+sc*TW*.3,done.has(target)?6:12,done.has(target)?40:64)}}
+  if(!fly&&!landed){landed=true;
+    const sec=target===heroSpot?'hero':(target.closest('section')||{}).id,tg=target,lines=[];
+    if(sec&&!doneSec.has(sec)){doneSec.add(sec);lines.push(...(SECL[sec]||[]))}
+    if(!done.has(tg)){done.add(tg);lines.push(...tg._lines)}
+    const after=()=>{if(target===tg&&tg._reel)startTour(tg._reel)};
+    if(lines.length)narrate(lines,after);else{after();if(tg===labSpot){lastMood=-1;mood(labMood)}}
+    if(sec==='contact'&&lines.length){vmSet(hero,'boolean','lit',true);vmSet(hero,'trigger','levelUp');setTimeout(()=>burst(x,y,22,120),250)}}
+  tourTick(t);
+  if(!trav.classList.contains('ready')&&(hero.ready||hero.img)){
+    if(hero.img)trav.classList.add('ready');
+    else if(!trav._ck||t-trav._ck>120){trav._ck=t;try{const c=$('#heroRive'),g=document.createElement('canvas');g.width=g.height=8;const x=g.getContext('2d');x.drawImage(c,0,0,8,8);const d=x.getImageData(3,3,2,2).data;if(d[0]+d[1]+d[2]>60&&!trav._go){trav._go=1;setTimeout(()=>trav.classList.add('ready'),Math.max(300,2700-performance.now()))}}catch(e){trav.classList.add('ready')}}}
+  pos={x,y,s:sc};
+  trav.style.transform=`translate(${x-TW/2}px,${y-TW/2}px) rotate(${rot}deg) scale(${sc*sx},${sc*sy})`;
+  labSpot.classList.toggle('filled',target===labSpot&&!fly);
+  if(bub.classList.contains('on')){const r=sc*TW*.34,bw=bub.offsetWidth,bh=bub.offsetHeight;
+    if(isHero||target._reel){bub.classList.remove('r');bub.style.transform=`translate(${clamp(x-bw/2,8,innerWidth-bw-8)}px,${clamp(y-r-bh-8,70,innerHeight-bh-8)}px)`}
+    else{let bx=x-r-bw-6,cls=false;if(bx<8){bx=x+r+6;cls=true}bub.classList.toggle('r',cls);bub.style.transform=`translate(${clamp(bx,8,innerWidth-bw-8)}px,${clamp(y-r-bh*.6,70,innerHeight-bh-8)}px)`}}
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+addEventListener('resize',()=>orbs.forEach(o=>o.ready&&o.r.resizeDrawingSurfaceToCanvas()));
+/* pause Orby canvases off screen for smoother scrolling */
+
+}
+</script>
 </body>
 </html>

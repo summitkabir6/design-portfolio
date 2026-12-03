@@ -1,16 +1,17 @@
 # Summit Kabir · UI/UX portfolio
 
-Design portfolio for Summit Kabir, built around the LockedIn app: onboarding, the Orby guide, motion and the design system.
+Design portfolio built around LockedIn, an accountability app where Orby, an AI guide, helps you train and cut phone time.
+
+Everything on the page is the real app: screens exported from Figma and the original motion prototypes.
 
 ## Structure
-- `index.html`, `styles.css`, `script.js`: the home page (static, no build step).
-- `assets/rive/orby.riv`: the Orby animation. Rive state machine `Orby`, number input `mood` (0 Idle to 15 Sad).
-- `assets/screens/`: selected app screens.
-
-## Planned
-- `orby.html`: "How Orby thinks", the flow from trigger to logic to screen, with the Day 1 to Day 14 timeline.
-- Case studies, design system notes and the motion specs, written up in this repo.
+- `index.html`: the whole site, one static page (no build step).
+- `img/`: app screens exported from Figma (WebP), Orby faces, and the rep-counter screen recording.
+- `protos/`: the original LockedIn motion prototypes (Ignite, goals complete, streak flame, Orby popups, Out of minutes, effort slider, Friends, live challenge, Live Activities, widgets). `protos/embed.js` shows only the phone when a prototype is embedded in the page.
+- `rive.js`, `rive.wasm`: the Rive web runtime (@rive-app/canvas 2.51.0).
+- `orby-riv.js`: the production Orby Rive file, embedded as data. State machine `Orby`, view-model inputs `mood` (0 Idle to 15 Sad), `stage`, `lit`, `levelUp`.
 
 ## Notes
 - Hosted on Vercel from this repo.
-- Design work only. Business figures and internal company material are not included.
+- Motion plays even when the device has Reduce Motion on, by design.
+- Body map art: react-muscle-highlighter (MIT).
