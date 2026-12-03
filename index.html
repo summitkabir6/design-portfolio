@@ -191,6 +191,8 @@ a{color:inherit}
 .arrows button:disabled{opacity:.25;pointer-events:none}
 .reel{display:flex;gap:clamp(22px,2.6vw,36px);overflow-x:auto;scroll-snap-type:x mandatory;padding:26px 10px 30px;margin:0 -10px;scrollbar-width:none;overscroll-behavior-x:contain}
 .reel::-webkit-scrollbar{display:none}
+@media(pointer:fine){.reel{cursor:grab}.reel.dragging{cursor:grabbing;scroll-snap-type:none!important}.reel.dragging .ph{transform:none!important}}
+.reel img{-webkit-user-drag:none;user-select:none}
 @property --fl{syntax:'<length>';inherits:false;initial-value:0px}
 @property --fr{syntax:'<length>';inherits:false;initial-value:0px}
 .reel{--fl:0px;--fr:140px;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var(--fl),#000 calc(100% - var(--fr)),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 var(--fl),#000 calc(100% - var(--fr)),transparent 100%);transition:--fl .45s var(--ease),--fr .45s var(--ease)}
@@ -583,6 +585,21 @@ $$('.rv').forEach(el=>rvIO.observe(el));
 /* reel items reveal horizontally too */
 $$('.reel').forEach(r=>{const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{root:r,threshold:.01});$$('.it',r).forEach(it=>io.observe(it))});
 
+/* ---------- drag the reels with a mouse (touch swipe stays native) ---------- */
+$$('.reel').forEach(r=>{
+  let down=false,sx=0,sl=0,lastX=0,lastT=0,v=0,moved=0;
+  r.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;down=true;moved=0;sx=lastX=e.clientX;sl=r.scrollLeft;lastT=performance.now();v=0;
+    glideTok++;r._gt=(r._gt||0)+1;r.classList.add('dragging');r.setPointerCapture(e.pointerId);e.preventDefault()});
+  r.addEventListener('pointermove',e=>{if(!down)return;const now=performance.now(),dx=e.clientX-sx;moved=Math.max(moved,Math.abs(dx));
+    r.scrollLeft=sl-dx;v=(e.clientX-lastX)/Math.max(1,now-lastT);lastX=e.clientX;lastT=now});
+  const up=e=>{if(!down)return;down=false;r.style.scrollSnapType='none';r.classList.remove('dragging');try{r.releasePointerCapture(e.pointerId)}catch(_){}
+    const its=$$('.it',r);if(!its.length)return;
+    const proj=r.scrollLeft-v*260;let best=0,bd=1e9;its.forEach(it=>{const off=it.offsetLeft-r.offsetLeft;const d=Math.abs(off-proj);if(d<bd){bd=d;best=off}});
+    glide(r,best,'x')};
+  r.addEventListener('pointerup',up);r.addEventListener('pointercancel',up);
+  r.addEventListener('click',e=>{if(moved>6){e.preventDefault();e.stopPropagation()}},true);
+});
+
 /* ---------- reel arrows ---------- */
 $$('.reel-h').forEach(h=>{
   const reel=h.nextElementSibling,[pv,nx]=$$('button',h);
@@ -596,10 +613,10 @@ $$('.reel-h').forEach(h=>{
 const easeIO=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 let glideTok=0;
 function glide(el,to,axis){
-  const tok=++glideTok,isWin=el===window,from=axis==='x'?el.scrollLeft:(isWin?scrollY:el.scrollTop);
+  const xt=axis==='x'?(el._gt=(el._gt||0)+1):0;const tok=++glideTok,isWin=el===window,from=axis==='x'?el.scrollLeft:(isWin?scrollY:el.scrollTop);
   if(axis==='x'){to=Math.max(0,Math.min(to,el.scrollWidth-el.clientWidth));el.style.scrollSnapType='none'}
   const d=to-from,dur=Math.min(1100,Math.max(450,Math.abs(d)*.45)),t0=performance.now();
-  const step=t=>{if(tok!==glideTok&&axis!=='x')return;const k=Math.min(1,(t-t0)/dur),v=from+d*easeIO(k);
+  const step=t=>{if(tok!==glideTok&&axis!=='x')return;if(axis==='x'&&el._gt!==xt){el.style.scrollSnapType='';return}const k=Math.min(1,(t-t0)/dur),v=from+d*easeIO(k);
     if(axis==='x')el.scrollLeft=v;else scrollTo(0,v);
     if(k<1)requestAnimationFrame(step);else if(axis==='x')el.style.scrollSnapType=''};
   requestAnimationFrame(step);
@@ -751,7 +768,7 @@ function pick(){const focus=innerHeight*.45;let best=null,bd=1e9;
 /* --- reel tour: Orby slides the phones along and names each one --- */
 let tour=null;
 function startTour(reel){const items=$$('.it',reel);tour={reel,items,i:0,next:performance.now()+900,hold:0,pushT:0};
-  ['pointerenter','touchstart','wheel'].forEach(ev=>reel.addEventListener(ev,()=>{if(tour&&tour.reel===reel)tour.hold=performance.now()+5000},{passive:true}))}
+  ['pointerenter','pointerdown','pointermove','touchstart','wheel','scroll'].forEach(ev=>reel.addEventListener(ev,()=>{if(tour&&tour.reel===reel&&(ev!=='scroll'||reel.classList.contains('dragging')))tour.hold=performance.now()+5000},{passive:true}))}
 function tourTick(t){if(!tour)return;if(t<tour.hold||t<tour.next)return;
   const {reel,items}=tour;const atEnd=reel.scrollLeft+reel.clientWidth>=reel.scrollWidth-6;
   tour.i=atEnd?0:tour.i+1;const it=items[tour.i];if(!it)return;
