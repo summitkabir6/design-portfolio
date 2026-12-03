@@ -763,7 +763,8 @@ function show(html,m){bub.innerHTML=html;bub.classList.add('on');if(m!=null){las
 function quiet(){bub.classList.remove('on');lastMood=-1;mood(target===labSpot?labMood:0)}
 let qEnd=null;
 function narrate(lines,end){clearTimeout(qT);queue=lines.slice();qEnd=end||null;step()}
-function step(){if(!queue.length){qT=setTimeout(quiet,300);const e=qEnd;qEnd=null;if(e)e();return}const [h,m]=queue.shift();show(h,m);qT=setTimeout(step,clamp(1400+h.replace(/<[^>]+>/g,'').length*48,2200,4800))}
+let busyUntil=0;
+function step(){if(!queue.length){qT=setTimeout(quiet,300);const e=qEnd;qEnd=null;if(e)e();return}const [h,m]=queue.shift();show(h,m);const d=clamp(1400+h.replace(/<[^>]+>/g,'').length*48,2200,4800);busyUntil=performance.now()+d;qT=setTimeout(step,d)}
 
 /* --- which spot the reader is looking at --- */
 function pick(){const focus=innerHeight*.45;let best=null,bd=1e9;
@@ -773,15 +774,15 @@ function pick(){const focus=innerHeight*.45;let best=null,bd=1e9;
 
 /* --- reel tour: Orby slides the phones along and names each one --- */
 let tour=null;
-function startTour(reel){const items=$$('.it',reel);let i=0;items.forEach((it,k)=>{if(it.offsetLeft-reel.offsetLeft<=reel.scrollLeft+4)i=k});tour={reel,items,i,next:performance.now()+1600,hold:0,pushT:-1e9,done:false};
+function startTour(reel){const items=$$('.it',reel);let i=0;items.forEach((it,k)=>{if(it.offsetLeft-reel.offsetLeft<=reel.scrollLeft+4)i=k});tour={reel,items,i,next:Math.max(performance.now()+700,secT+1500),hold:0,pushT:-1e9,done:false};
   ['pointerenter','pointerdown','pointermove','touchstart','wheel','scroll'].forEach(ev=>reel.addEventListener(ev,()=>{if(tour&&tour.reel===reel&&(ev!=='scroll'||reel.classList.contains('dragging')))tour.hold=performance.now()+5000},{passive:true}))}
 function tourTick(t){if(!tour)return;if(t<tour.hold||t<tour.next)return;
   const {reel,items}=tour;if(tour.done)return;
   const atEnd=reel.scrollLeft+reel.clientWidth>=reel.scrollWidth-6;
-  if(atEnd||!items[tour.i+1]){tour.done=true;clearTimeout(qT);queue=[];show("That's all of them.",6);qT=setTimeout(quiet,1900);return}
+  if(atEnd||!items[tour.i+1]){tour.done=true;reel._done=true;if(performance.now()>busyUntil){clearTimeout(qT);queue=[];show("That's all of them.",6);qT=setTimeout(quiet,1900)}return}
   tour.i++;const it=items[tour.i];
   glide(reel,it.offsetLeft-reel.offsetLeft,'x');tour.pushT=t;
-  clearTimeout(qT);queue=[];show(capOf(it),3);qT=setTimeout(quiet,1900);
+  if(performance.now()>busyUntil){clearTimeout(qT);queue=[];show(capOf(it),3);qT=setTimeout(quiet,1900)}
   tour.next=t+2600}
 
 /* --- hero cursor follow --- */
@@ -824,8 +825,12 @@ function handPos(t){
   const tx=r.left+r.width/2,ty=r.top+r.height*.13+(grabbing?0:Math.sin(t/420)*3);
   if(hx==null||pulling){hx=tx;hy=ty}else{hx+=(tx-hx)*.16;hy+=(ty-hy)*.16}
   return {x:hx,y:hy,grab:grabbing}}
+let curSec=null,secT=0;
+function sectionAtFocus(){const f=innerHeight*.45;for(const s of $$('section')){const r=s.getBoundingClientRect();if(r.top<=f&&r.bottom>f)return s}return null}
+function forcedReel(t){const sec=sectionAtFocus();if(sec!==curSec){curSec=sec;secT=t}if(!sec||t-secT<1500)return null;
+  for(const r of $$('.reel',sec)){if(r._done)continue;const b=r.getBoundingClientRect();if(b.top<innerHeight-80&&b.bottom>100){const sp=SPOTS.find(x=>x._reel===r);if(sp)return sp}}return null}
 function frame(t){
-  const nx=pick();
+  const nx=forcedReel(t)||pick();
   if(nx&&nx!==target&&t>switchAt){
     if(pos){const a=home(nx,t),dist=Math.hypot(a.x-pos.x,a.y-pos.y);
       fly={t0:t,from:{...pos},dur:clamp(520+dist*.38,560,1150),dir:a.x>=pos.x?1:-1,arc:clamp(40+dist*.2,50,240),flip:dist>380};
@@ -848,8 +853,8 @@ function frame(t){
     const sec=target===heroSpot?'hero':(target.closest('section')||{}).id,tg=target,lines=[];
     if(sec&&!doneSec.has(sec)){doneSec.add(sec);lines.push(...(SECL[sec]||[]))}
     if(!done.has(tg)){done.add(tg);lines.push(...tg._lines)}
-    const after=()=>{if(target===tg&&tg._reel)startTour(tg._reel)};
-    if(lines.length)narrate(lines,after);else{after();if(tg===labSpot){lastMood=-1;mood(labMood)}}
+    if(tg._reel&&!tg._reel._done)startTour(tg._reel);
+    if(lines.length)narrate(lines);else if(tg===labSpot){lastMood=-1;mood(labMood)}
     if(sec==='contact'&&lines.length){vmSet(hero,'boolean','lit',true);vmSet(hero,'trigger','levelUp');setTimeout(()=>burst(x,y,22,120),250)}}
   tourTick(t);
   if(!trav.classList.contains('ready')&&(hero.ready||hero.img)){
