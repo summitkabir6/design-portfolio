@@ -787,7 +787,7 @@ function tourTick(t){if(!tour)return;if(t<tour.hold||t<tour.next)return;
 
 /* --- hero cursor follow --- */
 let fx=0,fy=0,fvx=0,fvy=0,ftx=0,fty=0;
-if(matchMedia('(pointer:fine)').matches){const heroEl=$('#hero');
+if(matchMedia('(any-hover:hover)').matches){const heroEl=$('#hero');
   let spin=0,lastAng=null,lastT=0;
   heroEl.addEventListener('pointermove',e=>{heroHover=true;const r=heroSpot.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
     /* circles around Orby make him dizzy */
@@ -795,7 +795,7 @@ if(matchMedia('(pointer:fine)').matches){const heroEl=$('#hero');
      spin*=Math.pow(.5,(now-lastT)/2600);lastT=now;
      if(dist>r.width*.25&&dist<r.width*2.4){const ang=Math.atan2(dy,dx);if(lastAng!=null){let d=ang-lastAng;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;spin+=d}lastAng=ang}else lastAng=null;
      if(Math.abs(spin)>Math.PI*3.2&&now>dizzyUntil+2500&&target===heroSpot&&!fly){spin=0;getDizzy(now)}}
-    ftx=clamp((e.clientX-cx)*.42,-110,24);fty=clamp((e.clientY-cy)*.42,-120,36);
+    ftx=clamp((e.clientX-cx)*.42,-110,110);fty=clamp((e.clientY-cy)*.42,-110,110);
     if(target===heroSpot&&!fly&&!bub.classList.contains('on')&&performance.now()>dizzyUntil){const d=Math.hypot(e.clientX-(cx+fx),e.clientY-(cy+fy));mood(d<r.width*.45?3:d<r.width*1.4?2:0)}});
   heroEl.addEventListener('pointerleave',()=>{heroHover=false;ftx=0;fty=0})}
 let dizzyUntil=0;
